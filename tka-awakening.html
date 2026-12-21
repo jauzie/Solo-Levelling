@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TKA: The Awakening</title>
+<meta name="claude:search" content="Game RPG dungeon fantasi gelap untuk latihan Tes Kemampuan Akademik (TKA) SD dan SMP. Pemain menonton opening sinematik, membuat karakter, memilih job Mage, Knight, Archer atau Assassin, lalu menjelajah peta dunia dan melawan monster dengan menjawab soal Matematika dan Bahasa Indonesia. Jawaban benar memberi damage, combo dan EXP untuk naik level dan rank. Mirip game RPG anime bertema portal dan dungeon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Exo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05070f;--bg2:#0a1024;--ink:#e9edff;--mut:#9aa6d1;--blue:#3fa9ff;--cyan:#7ae8ff;--vio:#8f63ff;--gold:#f2c96a;--red:#ff6178;--grn:#52e3a4;--line:rgba(126,160,255,.24);--acc:#3fa9ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Exo 2",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+h1,h2,h3,.cz{font-family:Cinzel,serif;letter-spacing:.02em;margin:0;line-height:1.08}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.scr{position:relative;z-index:1;min-height:100vh;display:none}
+.scr.on{display:block}
+.hide{display:none!important}
+
+/* buttons & panels */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 22px;border:1px solid rgba(122,232,255,.55);background:linear-gradient(180deg,rgba(63,169,255,.25),rgba(63,169,255,.08));clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);font-weight:700;letter-spacing:.04em;transition:.2s;text-shadow:0 0 10px rgba(122,232,255,.6)}
+.btn:hover{background:linear-gradient(180deg,rgba(63,169,255,.45),rgba(63,169,255,.15));box-shadow:0 0 24px rgba(63,169,255,.5)}
+.btn.gold{border-color:var(--gold);background:linear-gradient(180deg,rgba(242,201,106,.32),rgba(242,201,106,.08));color:#fff4d6;text-shadow:0 0 10px rgba(242,201,106,.7)}
+.btn.ghost{border-color:var(--line);background:rgba(255,255,255,.03);text-shadow:none}
+.btn svg{width:20px;height:20px;flex:none}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.pan{background:linear-gradient(180deg,rgba(18,26,58,.82),rgba(7,11,26,.9));border:1px solid var(--line);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);padding:18px;position:relative;backdrop-filter:blur(6px)}
+.pan h3{font-size:15px;color:var(--cyan);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.pan h3 svg{width:18px;height:18px}
+.mut{color:var(--mut)}
+.bar{height:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 12px var(--blue);transition:width .6s}
+.bar.hp i{background:linear-gradient(90deg,#e2425c,#ff8a9b);box-shadow:0 0 10px #e2425c}
+.bar.mp i{background:linear-gradient(90deg,#6a46ff,#a98bff);box-shadow:0 0 10px #6a46ff}
+.bar.gold i{background:linear-gradient(90deg,#c99a32,#ffe39a);box-shadow:0 0 10px #c99a32}
+.rank{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 6px;font:900 20px Cinzel,serif;color:#fff;border:2px solid var(--gold);background:radial-gradient(circle,rgba(242,201,106,.35),rgba(0,0,0,.4));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);text-shadow:0 0 10px var(--gold)}
+.tag{display:inline-block;padding:2px 10px;font-size:13px;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+
+/* opening */
+#opening{display:none;place-items:center;text-align:center;overflow:hidden;min-height:100vh}
+#opening.on{display:grid}
+#op-lines{position:relative;z-index:2;padding:20px}
+.opl{font:800 clamp(22px,4.6vw,46px) Cinzel,serif;letter-spacing:.12em;opacity:0;color:#dff3ff;text-shadow:0 0 18px rgba(63,169,255,.9),0 0 40px rgba(63,169,255,.5);transition:opacity 1.2s,filter 1.2s,transform 1.8s;filter:blur(8px);transform:scale(1.06);margin:14px 0}
+.opl.v{opacity:1;filter:blur(0);transform:scale(1)}
+.opl.out{opacity:0;filter:blur(6px)}
+#portal{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity 2s,transform 1.4s cubic-bezier(.6,0,.3,1);z-index:1;pointer-events:none}
+#portal.v{opacity:1}
+#portal svg{width:min(78vmin,620px);height:auto}
+#portal.zoom{transform:scale(6);opacity:0;transition:transform 1.3s cubic-bezier(.7,0,.6,1),opacity 1.3s .2s}
+.spin{transform-origin:200px 200px;animation:spin 18s linear infinite}
+.spin.r{animation-direction:reverse;animation-duration:26s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pulse{animation:pulse 3s ease-in-out infinite;transform-origin:200px 200px}
+@keyframes pulse{50%{transform:scale(1.05);opacity:.85}}
+#op-ui{position:absolute;bottom:9vh;left:0;right:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;transition:opacity 1.5s}
+#op-ui.v{opacity:1}
+#op-title{font:900 clamp(30px,6vw,64px) Cinzel,serif;letter-spacing:.06em;background:linear-gradient(180deg,#fff,#a9dcff 55%,#5aa0ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(63,169,255,.7))}
+#op-sub{font:600 clamp(13px,2vw,18px) Cinzel,serif;letter-spacing:.3em;color:var(--gold)}
+#op-tools{position:absolute;top:14px;right:14px;z-index:5;display:flex;gap:8px}
+.flash{position:fixed;inset:0;background:#cfeaff;z-index:50;pointer-events:none;opacity:0}
+.flash.go{animation:flash 1.1s ease-out}
+@keyframes flash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+
+/* creation */
+#create{padding:24px 16px 40px}
+.wrap{max-width:1240px;margin:0 auto}
+.steps{display:flex;gap:6px;justify-content:center;margin:6px 0 22px;flex-wrap:wrap}
+.steps span{padding:6px 14px;font-size:13px;font-weight:700;border:1px solid var(--line);color:var(--mut)}
+.steps span.on{border-color:var(--cyan);color:#fff;background:rgba(63,169,255,.18)}
+.ctitle{text-align:center;font-size:clamp(26px,4vw,42px);margin-bottom:6px;text-shadow:0 0 18px rgba(63,169,255,.6)}
+.csub{text-align:center;color:var(--mut);margin:0 auto 22px;max-width:620px}
+.field{display:flex;flex-direction:column;gap:6px;max-width:460px;margin:0 auto 22px}
+.field input{font:600 18px "Exo 2";padding:12px 14px;background:rgba(5,10,25,.8);border:1px solid var(--line);color:#fff;text-align:center;letter-spacing:.05em}
+.lvls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:760px;margin:0 auto}
+.lv{padding:24px 18px;text-align:center;border:1px solid var(--line);background:rgba(10,16,36,.8);transition:.25s}
+.lv b{display:block;font:900 34px Cinzel,serif;color:#fff}
+.lv.on{border-color:var(--gold);box-shadow:0 0 30px rgba(242,201,106,.35),inset 0 0 30px rgba(242,201,106,.12)}
+.jobsel{display:grid;grid-template-columns:260px minmax(0,1fr) 340px;gap:18px;align-items:stretch}
+.joblist{display:flex;flex-direction:column;gap:10px}
+.jb{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border:1px solid var(--line);background:rgba(10,16,36,.75);transition:.2s}
+.jb svg{width:44px;height:44px;flex:none}
+.jb b{font:800 17px Cinzel,serif;display:block}
+.jb small{color:var(--mut);font-size:13px}
+.jb.on{border-color:var(--jc);box-shadow:0 0 22px color-mix(in srgb,var(--jc) 55%,transparent),inset 0 0 20px color-mix(in srgb,var(--jc) 22%,transparent)}
+.stage{position:relative;min-height:470px;display:grid;place-items:end center;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 75%,color-mix(in srgb,var(--jc) 38%,transparent),transparent 60%),linear-gradient(180deg,#070b1a,#0d1430)}
+.stage .av{width:min(300px,80%);position:relative;z-index:2}
+.stage .ring{position:absolute;bottom:14px;left:50%;width:300px;height:60px;transform:translateX(-50%);border-radius:50%;border:2px solid var(--jc);box-shadow:0 0 30px var(--jc),inset 0 0 20px var(--jc);opacity:.7}
+.stage .jname{position:absolute;top:18px;left:0;right:0;text-align:center;z-index:3}
+.stage .jname h2{font-size:clamp(30px,4vw,46px);color:#fff;text-shadow:0 0 22px var(--jc)}
+.info .row{display:grid;grid-template-columns:120px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.skl{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.skl .ic{width:36px;height:36px;flex:none;display:grid;place-items:center;border:1px solid var(--jc);background:color-mix(in srgb,var(--jc) 20%,transparent)}
+.skl b{display:block;font-size:15px}
+.skl small{color:var(--mut);font-size:13px;line-height:1.35;display:block}
+.cnav{display:flex;justify-content:center;gap:12px;margin-top:24px;flex-wrap:wrap}
+.look{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px}
+.opt{margin-bottom:18px}
+.opt>b{display:block;margin-bottom:8px;font-size:14px;color:var(--cyan)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:8px 14px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-weight:600}
+.chip.on{border-color:var(--gold);background:rgba(242,201,106,.15)}
+.sw{width:44px;height:44px;border:2px solid rgba(255,255,255,.2);border-radius:50%}
+.sw.on{border-color:#fff;box-shadow:0 0 0 3px var(--gold)}
+#confirm{position:fixed;inset:0;z-index:40;display:none;place-items:center;text-align:center;background:radial-gradient(circle,rgba(20,30,80,.6),#000 70%)}
+#confirm.on{display:grid}
+#confirm h2{font-size:clamp(28px,5vw,58px);letter-spacing:.08em;color:#fff;text-shadow:0 0 24px var(--gold);animation:rise 1.4s both}
+#confirm p{font-size:clamp(16px,2.4vw,22px);color:var(--gold);animation:rise 1.4s .9s both}
+#confirm .av{width:200px;margin:0 auto;animation:rise 1.2s .3s both}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.96);filter:blur(6px)}}
+
+/* main */
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 18px;background:linear-gradient(180deg,rgba(3,5,12,.95),rgba(3,5,12,.7));border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.logo{font:900 18px Cinzel,serif;letter-spacing:.06em;white-space:nowrap;background:linear-gradient(180deg,#fff,#8fd0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;font:600 10px Cinzel;letter-spacing:.3em;color:var(--gold);-webkit-text-fill-color:var(--gold)}
+#nav{display:flex;gap:4px;margin-left:12px}
+.nv{display:flex;align-items:center;gap:7px;min-height:44px;padding:6px 14px;background:none;border:1px solid transparent;font:700 14px "Exo 2";letter-spacing:.08em;color:var(--mut)}
+.nv svg{width:20px;height:20px}
+.nv.on{color:#fff;border-color:var(--line);background:rgba(63,169,255,.14);text-shadow:0 0 10px var(--blue)}
+.tstat{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:14px}
+.tstat .g{color:var(--gold);font-weight:800;display:flex;align-items:center;gap:5px}
+.ibtn{width:44px;height:44px;display:grid;place-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.ibtn svg{width:20px;height:20px}
+.view{display:none;padding:22px 18px 100px}
+.view.on{display:block}
+
+.hero{position:relative;min-height:440px;overflow:hidden;border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:end}
+.hero .bgs{position:absolute;inset:0}
+.hero .bgs svg{width:100%;height:100%;display:block}
+.hero .av{position:relative;z-index:2;width:min(330px,90%);justify-self:center}
+.hero .txt{position:relative;z-index:2;padding:30px 30px 30px 0;align-self:center}
+.hero h1{font-size:clamp(30px,4.2vw,50px);text-shadow:0 0 24px rgba(63,169,255,.6)}
+.hero .wb{font:600 14px Cinzel,serif;letter-spacing:.25em;color:var(--gold);margin-bottom:6px}
+.lvrow{display:flex;align-items:center;gap:16px;margin:18px 0 8px}
+.lvrow .lvn{font:900 46px Cinzel,serif;line-height:1}
+.lvrow .lvn small{font-size:16px;color:var(--mut);margin-right:4px}
+.grid{display:grid;gap:16px;margin-top:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.span2{grid-column:span 2}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.q:last-child{border:0}
+.q .bar{grid-column:1/-1;height:7px}
+.q .btn{min-height:36px;padding:4px 12px;font-size:13px}
+.ach{display:flex;gap:12px;align-items:center;padding:8px 0}
+.ach .ic{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--gold);background:rgba(242,201,106,.12);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.ach .ic svg{width:20px;height:20px}
+.dcard{position:relative;min-height:170px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end;padding:16px}
+.dcard .bgs{position:absolute;inset:0;z-index:0}
+.dcard .bgs svg{width:100%;height:100%}
+.dcard>*:not(.bgs){position:relative;z-index:1}
+.subj{margin:10px 0}
+.subj div:first-child{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+
+/* status */
+.status{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);gap:16px}
+.status .stage{min-height:560px}
+.st{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.st svg{width:22px;height:22px;color:var(--cyan)}
+.st b{font-size:15px}
+.st em{font-style:normal;font:800 20px Cinzel,serif}
+.st small{grid-column:2/-1;color:var(--mut);font-size:13px}
+
+/* map */
+.map{position:relative;border:1px solid var(--line);overflow:hidden;aspect-ratio:16/9;min-height:360px}
+.map>svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;width:120px}
+.node .pt{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:900 18px Cinzel,serif;border:2px solid var(--nc);background:radial-gradient(circle,color-mix(in srgb,var(--nc) 70%,#fff 10%),color-mix(in srgb,var(--nc) 20%,#000) 70%);box-shadow:0 0 24px var(--nc),inset 0 0 18px rgba(255,255,255,.4);animation:npulse 2.6s ease-in-out infinite}
+.node .nm{font:700 12px "Exo 2";background:rgba(3,6,16,.85);padding:2px 8px;border:1px solid var(--line);white-space:nowrap}
+.node.lock .pt{filter:grayscale(1) brightness(.5);animation:none;box-shadow:none}
+.node.lock .nm{color:var(--mut)}
+.node.done .pt{border-color:var(--gold)}
+@keyframes npulse{50%{box-shadow:0 0 40px var(--nc),inset 0 0 26px rgba(255,255,255,.6)}}
+.dlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+
+/* modal */
+#modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(0,0,0,.7);padding:16px;backdrop-filter:blur(4px)}
+#modal.on{display:grid}
+#mbox{width:min(880px,100%);max-height:92vh;overflow:auto;animation:rise .4s both}
+.dhead{position:relative;height:200px;overflow:hidden;margin:-18px -18px 16px;border-bottom:1px solid var(--line)}
+.dhead svg{width:100%;height:100%}
+.dhead .t{position:absolute;left:18px;bottom:14px;z-index:1}
+.dhead h2{font-size:clamp(24px,3.4vw,36px);text-shadow:0 2px 12px #000}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kv div{border:1px solid var(--line);padding:8px 10px;background:rgba(255,255,255,.03)}
+.kv small{display:block;color:var(--mut);font-size:12px}
+.kv b{font-size:15px}
+.stg{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);margin:8px 0;background:rgba(255,255,255,.02)}
+.stg .n{width:36px;height:36px;display:grid;place-items:center;font:800 15px Cinzel;border:1px solid var(--line);flex:none}
+.stg.ok .n{border-color:var(--gold);color:var(--gold)}
+.stg.cur{border-color:var(--cyan);box-shadow:inset 0 0 18px rgba(63,169,255,.2)}
+.stg .grow{flex:1}
+.mons{display:flex;gap:14px;align-items:center}
+.mons svg{width:90px;height:90px;flex:none}
+
+/* battle */
+#battle{position:fixed;inset:0;z-index:30;display:none;overflow:auto}
+#battle.on{display:block}
+#bbg{position:fixed;inset:0}
+#bbg svg{width:100%;height:100%}
+#bwrap{position:relative;z-index:1;min-height:100%;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) minmax(0,1.25fr);gap:14px;padding:14px;max-width:1500px;margin:0 auto}
+.bhead{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bhead h2{font-size:clamp(18px,2.4vw,26px)}
+.pl .av{width:min(220px,100%);display:block;margin:0 auto;transition:transform .2s}
+.pl .av.hit{animation:shake .45s}
+.pl .av.atk{animation:lunge .5s}
+@keyframes lunge{40%{transform:translateX(30px) scale(1.04)}}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.mini{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.sk{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}
+.skb{display:flex;align-items:center;gap:10px;text-align:left;min-height:48px;padding:6px 10px;border:1px solid color-mix(in srgb,var(--jc) 60%,transparent);background:color-mix(in srgb,var(--jc) 12%,transparent)}
+.skb b{display:block;font-size:14px}
+.skb small{color:var(--mut);font-size:12px;line-height:1.2;display:block}
+.skb .mp{margin-left:auto;font-weight:800;color:#b69bff;font-size:13px;white-space:nowrap}
+.skb.act{box-shadow:0 0 18px var(--jc);border-color:#fff}
+.skb:disabled{opacity:.35}
+.pl,.arena{align-self:start;position:sticky;top:14px}
+.arena{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-height:420px}
+.mhp{width:100%;max-width:420px;text-align:center}
+.mhp .bar{height:16px;margin-top:6px}
+#mon{width:min(340px,90%);position:relative;margin-top:10px}
+#mon svg.ms{width:100%;height:auto;display:block}
+#mon.hit svg.ms{animation:mhit .45s}
+#mon.atk svg.ms{animation:matk .55s}
+#mon.die svg.ms{animation:mdie 1.1s forwards}
+@keyframes mhit{20%{transform:translateX(14px);filter:brightness(2.4)}50%{transform:translateX(-10px)}}
+@keyframes matk{40%{transform:translateX(-40px) scale(1.12)}}
+@keyframes mdie{to{transform:scale(.3) translateY(60px);opacity:0;filter:brightness(3) blur(6px)}}
+#fxl{position:absolute;inset:0;pointer-events:none}
+#fxl svg{position:absolute;inset:0;width:100%;height:100%;animation:fxin .6s forwards}
+@keyframes fxin{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+.dmg{position:absolute;left:50%;top:35%;font:900 40px Cinzel,serif;color:#fff;text-shadow:0 0 12px var(--acc),0 2px 0 #000;animation:dmg 1.1s forwards;pointer-events:none;white-space:nowrap}
+.dmg.crit{color:var(--gold);font-size:52px}
+.dmg.miss{color:var(--red);font-size:30px}
+@keyframes dmg{0%{transform:translate(-50%,10px) scale(.6);opacity:0}20%{transform:translate(-50%,-10px) scale(1.15);opacity:1}100%{transform:translate(-50%,-80px) scale(1);opacity:0}}
+#combo{position:absolute;top:8px;right:8px;text-align:right;font:900 30px Cinzel,serif;color:var(--gold);text-shadow:0 0 14px var(--gold);opacity:0;transition:.3s}
+#combo.v{opacity:1}
+#combo small{display:block;font:700 12px "Exo 2";letter-spacing:.2em;color:#fff}
+.qp{display:flex;flex-direction:column;gap:12px}
+.qmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.passage{font-size:15px;line-height:1.6;background:rgba(255,255,255,.04);border-left:3px solid var(--vio);padding:10px 12px;white-space:pre-line}
+.qtext{font-size:18px;font-weight:600;line-height:1.5}
+.ans{display:grid;gap:8px}
+.an{display:flex;gap:12px;align-items:center;text-align:left;min-height:52px;padding:10px 12px;border:1px solid var(--line);background:rgba(8,14,32,.85);font-size:16px;transition:.15s}
+.an:hover:not(:disabled){border-color:var(--cyan);background:rgba(63,169,255,.15);transform:translateX(4px)}
+.an .l{width:32px;height:32px;flex:none;display:grid;place-items:center;font:800 15px Cinzel;border:1px solid var(--line)}
+.an.ok{border-color:var(--grn);background:rgba(82,227,164,.16)}
+.an.ok .l{background:var(--grn);color:#002}
+.an.no{border-color:var(--red);background:rgba(255,97,120,.14)}
+.an.gone{opacity:.25;text-decoration:line-through}
+.an:disabled{cursor:default}
+.expl{border:1px solid var(--line);padding:12px;background:rgba(255,255,255,.03);font-size:15px;animation:rise .35s both}
+.expl b.okc{color:var(--grn)}
+.expl b.noc{color:var(--red)}
+.log{font-size:13px;color:var(--mut);min-height:20px;text-align:center;margin-top:8px}
+
+/* results & level up */
+#res .rk{font:900 92px Cinzel,serif;line-height:1;color:var(--gold);text-shadow:0 0 30px var(--gold)}
+.rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.rgrid div{border:1px solid var(--line);padding:10px;text-align:center;background:rgba(255,255,255,.03)}
+.rgrid b{display:block;font:800 24px Cinzel,serif}
+.rgrid small{color:var(--mut);font-size:12px}
+.rev{border:1px solid var(--line);padding:12px;margin:8px 0;font-size:14px;background:rgba(255,255,255,.02)}
+.rev .h{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+#lvup{position:fixed;inset:0;z-index:80;display:none;place-items:center;text-align:center;background:radial-gradient(circle,rgba(40,30,0,.5),rgba(0,0,0,.92) 70%)}
+#lvup.on{display:grid}
+#lvup .rays{position:absolute;width:900px;height:900px;left:50%;top:50%;margin:-450px 0 0 -450px;background:repeating-conic-gradient(rgba(242,201,106,.16) 0 8deg,transparent 8deg 20deg);border-radius:50%;mask:radial-gradient(circle,#000 20%,transparent 65%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);animation:spin 20s linear infinite;transform-origin:center}
+#lvup .in{position:relative;animation:rise .8s both}
+#lvup h2{font-size:clamp(44px,9vw,96px);color:#fff;text-shadow:0 0 30px var(--gold),0 0 60px var(--gold);letter-spacing:.06em}
+#lvup .num{font:900 clamp(30px,6vw,60px) Cinzel,serif;color:var(--gold);margin:8px 0 14px}
+#toast{position:fixed;top:76px;right:16px;z-index:90;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.tst{display:flex;gap:10px;align-items:center;padding:10px 14px;border:1px solid var(--gold);background:linear-gradient(90deg,rgba(60,44,8,.95),rgba(14,12,6,.95));animation:tst 4s forwards;max-width:320px}
+.tst svg{width:22px;height:22px;color:var(--gold);flex:none}
+.tst small{display:block;color:#e8d8aa;font-size:12px}
+@keyframes tst{0%{opacity:0;transform:translateX(40px)}10%,85%{opacity:1;transform:none}100%{opacity:0}}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.tog{width:56px;height:30px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.08);position:relative;flex:none}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mut);transition:.2s}
+.tog.on{background:rgba(63,169,255,.4);border-color:var(--cyan)}
+.tog.on::after{left:29px;background:#fff}
+input[type=range]{accent-color:var(--blue);width:160px;height:30px}
+
+/* avatar anim */
+.idle{animation:bob 3.2s ease-in-out infinite;transform-origin:100px 280px}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.breath{animation:br 3.2s ease-in-out infinite;transform-origin:100px 150px}
+@keyframes br{50%{transform:scaleY(1.015)}}
+.glow{animation:gl 2.2s ease-in-out infinite}
+@keyframes gl{50%{opacity:.45}}
+.wave{animation:wv 2.4s ease-in-out infinite;transform-origin:100px 105px}
+@keyframes wv{50%{transform:skewX(-8deg)}}
+.mfloat{animation:mf 3s ease-in-out infinite}
+@keyframes mf{50%{transform:translateY(-8px)}}
+.tw{animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.2}}
+
+@media(max-width:1000px){
+ .jobsel{grid-template-columns:minmax(0,1fr)}
+ .joblist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stage{min-height:380px}
+ .status{grid-template-columns:minmax(0,1fr)}
+ .status .stage{min-height:420px}
+ .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .dlist{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #bwrap{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+ .qp{grid-column:1/-1}
+}
+@media(max-width:720px){
+ #nav{position:fixed;bottom:0;left:0;right:0;margin:0;justify-content:space-around;background:rgba(3,5,12,.96);border-top:1px solid var(--line);padding:6px;z-index:25}
+ .nv{flex-direction:column;gap:2px;font-size:11px;padding:4px 8px}
+ .tstat .nm{display:none}
+ .hero{grid-template-columns:minmax(0,1fr)}
+ .hero .txt{padding:0 18px 22px;order:2}
+ .hero .av{width:220px;order:1;margin-top:20px}
+ .grid,.dlist{grid-template-columns:minmax(0,1fr)}
+ .span2{grid-column:auto}
+ .look{grid-template-columns:minmax(0,1fr)}
+ .kv,.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #bwrap{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:8px;padding:8px}
+ .pl .av{width:110px}
+ .arena{min-height:250px}
+ .sk{grid-template-columns:minmax(0,1fr)}
+ .skb small{display:none}
+ .skb{flex-wrap:wrap;gap:2px 6px;padding:6px}
+ .skb>span:first-child{display:none}
+ .skb .mp{margin-left:0;flex-basis:100%}
+ .pl,.arena{position:static}
+ .dl2{grid-template-columns:minmax(0,1fr)!important}
+ .map{aspect-ratio:3/4}
+ .node{width:96px}.node .pt{width:50px;height:50px;font-size:15px}
+ .view{padding:14px 10px 100px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<!-- OPENING -->
+<section id="opening" class="scr">
+  <div id="op-tools"><button class="ibtn" id="op-snd" aria-label="Suara"></button><button class="btn ghost" id="op-skip" style="min-height:44px;padding:6px 14px">Lewati</button></div>
+  <div id="portal"></div>
+  <div id="op-lines">
+    <div class="opl">THE WORLD HAS CHANGED.</div>
+    <div class="opl">AN UNKNOWN GATE HAS APPEARED.</div>
+    <div class="opl">YOUR AWAKENING BEGINS NOW.</div>
+  </div>
+  <div id="op-ui">
+    <div id="op-title">TKA: THE AWAKENING</div>
+    <div id="op-sub">RISE OF THE SCHOLAR</div>
+    <button class="btn gold" id="op-begin" style="font-size:18px;padding:14px 34px;margin-top:10px">BEGIN YOUR AWAKENING</button>
+    <div class="mut" style="font-size:14px">Your Knowledge Is Your Greatest Power.</div>
+  </div>
+</section>
+
+<!-- CREATION -->
+<section id="create" class="scr"><div class="wrap" id="cbody"></div></section>
+<div id="confirm"><div><div class="av" id="cf-av"></div><h2>YOUR PATH HAS BEEN CHOSEN.</h2><p>Kamu kini resmi menjadi seorang Adventurer.</p></div></div>
+
+<!-- MAIN -->
+<section id="main" class="scr">
+  <header id="top">
+    <div class="logo">TKA: THE AWAKENING<small>RISE OF THE SCHOLAR</small></div>
+    <nav id="nav"></nav>
+    <div class="tstat" id="tstat"></div>
+  </header>
+  <div class="view wrap" id="v-home"></div>
+  <div class="view wrap" id="v-map"></div>
+  <div class="view wrap" id="v-char"></div>
+</section>
+
+<!-- BATTLE -->
+<section id="battle"><div id="bbg"></div><div id="bwrap"></div></section>
+
+<div id="modal"><div id="mbox" class="pan"></div></div>
+<div id="lvup"><div class="rays"></div><div class="in" id="lvin"></div></div>
+<div id="toast"></div>
+<div class="flash" id="flash"></div>
+
+<script>
+{
+/* ================= DATA ================= */
+const JOBS={
+ mage:{name:"Mage",color:"#8f63ff",tag:"Penguasa sihir & analisis",spec:"Intelligence · Magic Power",desc:"Cendekiawan arkana yang mengubah pengetahuan menjadi mantra. Sangat kuat saat menaklukkan soal Matematika dan penalaran.",passive:"Arcane Insight: damage +20% saat menjawab soal Matematika dengan benar.",base:{int:14,str:6,agi:8,def:7,acc:10,ct:10},
+  skills:[["Arcane Blast",20,"blast","Serangan berikutnya ×1,8 damage."],["Mana Shield",25,"shield","Menahan satu serangan balik monster."],["Meteor Strike",60,"meteor","Ultimate: serangan berikutnya ×3 damage."]]},
+ knight:{name:"Knight",color:"#f2c96a",tag:"Pertahanan & ketahanan",spec:"Defense · Endurance",desc:"Ksatria penjaga yang tak mudah goyah. Tangguh menghadapi soal sulit dan pantang menyerah dari stage ke stage.",passive:"Iron Will: serangan balik monster berkurang 35%.",base:{int:8,str:13,agi:7,def:15,acc:9,ct:8},
+  skills:[["Shield Guard",15,"shield","Menahan satu serangan balik monster."],["Iron Wall",30,"heal","Memulihkan 35% HP."],["Royal Strike",45,"royal","Serangan berikutnya ×2,2 damage."]]},
+ archer:{name:"Archer",color:"#52e3a4",tag:"Akurasi & presisi",spec:"Accuracy · Precision",desc:"Pemanah bermata tajam yang teliti membaca setiap detail. Unggul dalam soal yang menuntut ketelitian.",passive:"Focus Flow: setiap jawaban benar memulihkan MP ekstra +6.",base:{int:9,str:8,agi:12,def:8,acc:15,ct:9},
+  skills:[["Precision Shot",20,"blast","Serangan berikutnya ×1,8 damage."],["Eagle Vision",25,"hint","Menghapus dua pilihan jawaban yang salah."],["Multi Arrow",50,"multi","Serangan berikutnya ×2,5 damage."]]},
+ assassin:{name:"Assassin",color:"#ff5fa2",tag:"Kecepatan & critical",spec:"Agility · Critical Thinking",desc:"Bayangan yang bergerak secepat pikiran. Berpikir kritis, cepat, dan memberi critical damage besar.",passive:"Killer Instinct: 25% peluang critical (×1,6 damage).",base:{int:10,str:9,agi:15,def:6,acc:9,ct:14},
+  skills:[["Shadow Step",20,"shield","Menghindari satu serangan balik monster."],["Critical Strike",30,"crit","Serangan berikutnya pasti critical ×2."],["Phantom Rush",55,"rush","Serangan berikutnya ×2 dan combo +2."]]}
+};
+const HAIR=["Pendek","Runcing","Panjang","Kuncir"];
+const HCOL=["#1b1d2e","#e8ecff","#3b7bff","#9b5cff","#d94a5c","#f2c96a"];
+const OUT=["#26345f","#3b2160","#1f4a3d","#5a1e33","#2b2b33"];
+const PRES=["Maskulin","Feminin","Netral"];
+const STAT_META={int:["Intelligence","Naik lewat soal Matematika & penalaran yang dijawab benar"],str:["Strength","Tumbuh bersama level karakter"],agi:["Agility","Naik saat menjawab benar dengan cepat (di bawah 20 detik)"],def:["Defense","Naik setiap kali menuntaskan stage dungeon"],acc:["Accuracy","Mengikuti akurasi jawabanmu secara keseluruhan"],ct:["Critical Thinking","Naik lewat soal analisis bacaan dan pemecahan masalah"]};
+
+const DUNG=[
+ {id:"d1",name:"Forest of Knowledge",nid:"Hutan Pengetahuan",diff:"E",rec:1,tiers:[1],theme:"forest",color:"#52e3a4",x:15,y:70,mon:{n:"Lumo Slime",t:"sprout",c:"#4fd58f"},boss:{n:"Elder Rootking",t:"sprout",c:"#2f9b67"},reward:"Arcane Seed, 120 Gold"},
+ {id:"d2",name:"Crystal Cave",nid:"Gua Kristal",diff:"D",rec:4,tiers:[1,2],theme:"crystal",color:"#7ae8ff",x:33,y:42,mon:{n:"Kristalit",t:"crystal",c:"#6fd8ff"},boss:{n:"Golem Prisma",t:"crystal",c:"#a78bff"},reward:"Crystal Pendant, 200 Gold"},
+ {id:"d3",name:"Forgotten Castle",nid:"Kastel Terlupakan",diff:"C",rec:8,tiers:[2],theme:"castle",color:"#f2c96a",x:52,y:66,mon:{n:"Zirah Kosong",t:"armor",c:"#9fb0d6"},boss:{n:"Sir Karat",t:"armor",c:"#d8a24a"},reward:"Ancient Armor, 320 Gold"},
+ {id:"d4",name:"Abyssal Tower",nid:"Menara Abisal",diff:"B",rec:12,tiers:[2,3],theme:"tower",color:"#8f63ff",x:66,y:30,mon:{n:"Wisp Arkana",t:"wisp",c:"#9d7bff"},boss:{n:"Archon Menara",t:"wisp",c:"#ff7bd5"},reward:"Arcane Staff, 450 Gold"},
+ {id:"d5",name:"Shadow Realm",nid:"Alam Bayangan",diff:"A",rec:17,tiers:[3],theme:"shadow",color:"#ff5fa2",x:82,y:60,mon:{n:"Rubah Bayang",t:"shade",c:"#6b4fd8"},boss:{n:"Ratu Gerhana",t:"shade",c:"#c23fa0"},reward:"Shadow Dagger, 600 Gold"},
+ {id:"d6",name:"Celestial Sanctuary",nid:"Suaka Selestial",diff:"S",rec:22,tiers:[3],theme:"celestial",color:"#ffe39a",x:88,y:22,mon:{n:"Penjaga Bintang",t:"seraph",c:"#9fd4ff"},boss:{n:"Seraf Aurora",t:"seraph",c:"#ffd76a"},reward:"Celestial Crown, 900 Gold"}
+];
+const STAGES=[{n:"Stage 1",s:"mat",q:5,l:"Matematika"},{n:"Stage 2",s:"bi",q:5,l:"Bahasa Indonesia"},{n:"Stage 3",s:"mix",q:6,l:"Campuran"},{n:"Boss",s:"mix",q:8,l:"Boss Challenge",boss:1}];
+
+/* ===== Bank soal bergaya TKA (ditulis ulang, bukan soal resmi) =====
+ [jenjang, mapel, tingkat(1-3), jenis(nalar|teliti|analisis), passage|null, soal, [A,B,C,D], kunci, pembahasan] */
+const P={
+ s1:"Setiap pagi, Dika menyiram tanaman cabai di halaman rumahnya. Setiap dua minggu sekali, ia juga memberi pupuk kompos. Berkat ketekunannya, tanaman cabai Dika tumbuh subur dan berbuah lebat.",
+ s2:"Warga di tepi Sungai Cerah sering membuang sampah ke sungai. Akibatnya, saluran air tersumbat. Saat hujan deras turun semalaman, air sungai meluap dan merendam rumah warga.",
+ s3:"Di sebuah hutan, Tupai rajin mengumpulkan biji-bijian selama musim kemarau. Burung Pipit hanya bernyanyi dan bermain sepanjang hari. Ketika musim hujan tiba dan makanan sulit dicari, Pipit kelaparan, sedangkan Tupai tetap tenang di sarangnya. Tupai pun berbagi sedikit makanannya kepada Pipit.",
+ s4:"Hasil pendataan bacaan favorit siswa kelas 6: 15 siswa menyukai komik, 8 siswa menyukai novel anak, dan 5 siswa menyukai ensiklopedia.",
+ s5:"Meskipun sudah lelah setelah latihan pramuka, Rani tetap membantu Sinta mengerjakan tugas prakarya yang belum selesai. Ia tidak ingin sahabatnya dimarahi karena terlambat mengumpulkan tugas.",
+ s6:"Cara membuat jus mangga:\n1) Kupas mangga lalu potong dadu.\n2) Masukkan potongan mangga ke dalam blender.\n3) Tambahkan air matang dan sedikit madu.\n4) Blender hingga halus, lalu tuang ke gelas.",
+ p1:"Sampah plastik membutuhkan waktu ratusan tahun untuk terurai. Jika dibuang sembarangan, plastik dapat mencemari tanah dan laut. Hewan laut seperti penyu sering mengira kantong plastik sebagai makanan. Oleh karena itu, mengurangi penggunaan plastik sekali pakai menjadi langkah penting untuk menjaga lingkungan.",
+ p2:"Raka menatap lembar nilai ulangannya. Angka lima puluh terpampang jelas. Ia menghela napas panjang, lalu memasukkan kertas itu ke dalam tas. “Aku harus belajar lebih giat,” gumamnya sambil berjalan menuju perpustakaan.",
+ p3:"Perpustakaan sekolah mencatat jumlah peminjaman buku: Januari 120 buku, Februari 150 buku, dan Maret 180 buku.",
+ p4:"Daun-daun gugur satu per satu\nmeninggalkan ranting yang setia menunggu\nesok, tunas baru akan tumbuh\ndari luka yang perlahan sembuh",
+ p5:"Penggunaan gawai yang berlebihan dapat mengganggu waktu tidur remaja. Cahaya biru dari layar menghambat hormon yang membantu tubuh mengantuk. Akibatnya, banyak remaja sulit tidur dan kurang fokus di sekolah. Karena itu, sebaiknya gawai dimatikan minimal satu jam sebelum tidur."
+};
+const QB=[
+/* ---- SD Matematika ---- */
+["sd","mat",1,"teliti",null,"Hasil dari 125 + 278 − 96 adalah ....",["297","307","309","317"],1,"125 + 278 = 403, lalu 403 − 96 = 307."],
+["sd","mat",1,"nalar",null,"Ani membeli 3 pak pensil. Setiap pak berisi 12 pensil. Semua pensil dibagikan sama banyak kepada 4 temannya. Setiap teman mendapat ... pensil.",["7","8","9","12"],2,"Jumlah pensil 3 × 12 = 36. Dibagi 4 teman: 36 : 4 = 9 pensil."],
+["sd","mat",1,"nalar",null,"Pecahan yang senilai dengan 3/4 adalah ....",["6/12","8/12","9/12","3/8"],2,"Kalikan pembilang dan penyebut dengan bilangan yang sama: (3×3)/(4×3) = 9/12."],
+["sd","mat",1,"nalar",null,"KPK dari 6 dan 8 adalah ....",["2","14","24","48"],2,"Kelipatan 6: 6, 12, 18, 24 ... Kelipatan 8: 8, 16, 24 ... Kelipatan persekutuan terkecil adalah 24."],
+["sd","mat",1,"teliti",null,"Sebuah persegi memiliki panjang sisi 9 cm. Keliling persegi tersebut adalah ....",["18 cm","27 cm","36 cm","81 cm"],2,"Keliling persegi = 4 × sisi = 4 × 9 = 36 cm. (81 cm² adalah luasnya, bukan keliling.)"],
+["sd","mat",1,"teliti",null,"Nilai tempat angka 5 pada bilangan 4.507 adalah ....",["Satuan","Puluhan","Ratusan","Ribuan"],2,"4.507 = 4 ribuan + 5 ratusan + 0 puluhan + 7 satuan. Jadi angka 5 menempati nilai tempat ratusan (nilainya 500)."],
+["sd","mat",2,"nalar",null,"Bu Sari memiliki 36 apel dan 48 jeruk. Buah-buahan itu akan dimasukkan ke dalam kantong dengan jumlah apel dan jeruk sama banyak di setiap kantong. Paling banyak kantong yang dibutuhkan adalah ....",["6","8","12","24"],2,"Gunakan FPB. 36 = 2²×3², 48 = 2⁴×3. FPB = 2²×3 = 12 kantong (tiap kantong 3 apel dan 4 jeruk)."],
+["sd","mat",2,"teliti",null,"Sebuah taman berbentuk persegi panjang berukuran 15 m × 8 m. Luas taman tersebut adalah ....",["46 m²","100 m²","120 m²","150 m²"],2,"Luas persegi panjang = panjang × lebar = 15 × 8 = 120 m²."],
+["sd","mat",2,"nalar",null,"Hasil dari 2/3 + 1/4 adalah ....",["3/7","3/12","10/12","11/12"],3,"Samakan penyebut menjadi 12: 2/3 = 8/12 dan 1/4 = 3/12. Jadi 8/12 + 3/12 = 11/12."],
+["sd","mat",2,"teliti",null,"Nilai ulangan Beni adalah 7, 8, 9, 6, dan 10. Rata-rata nilai Beni adalah ....",["7","7,5","8","9"],2,"Jumlah nilai = 7+8+9+6+10 = 40. Rata-rata = 40 : 5 = 8."],
+["sd","mat",2,"teliti",null,"Bentuk persen dari 0,75 adalah ....",["7,5%","75%","0,75%","750%"],1,"Ubah desimal ke persen dengan dikali 100%: 0,75 × 100% = 75%."],
+["sd","mat",2,"nalar",null,"Lampu merah menyala setiap 4 menit dan lampu biru menyala setiap 6 menit. Keduanya menyala bersamaan pukul 08.00. Kedua lampu akan menyala bersamaan lagi pukul ....",["08.10","08.12","08.24","08.30"],1,"Cari KPK 4 dan 6 = 12. Jadi keduanya menyala bersama lagi 12 menit kemudian, yaitu pukul 08.12."],
+["sd","mat",3,"nalar",null,"Sebuah kubus memiliki panjang rusuk 7 cm. Volume kubus tersebut adalah ....",["49 cm³","147 cm³","294 cm³","343 cm³"],3,"Volume kubus = s × s × s = 7 × 7 × 7 = 343 cm³."],
+["sd","mat",3,"analisis",null,"Harga sebuah baju Rp120.000,00. Toko memberi diskon 25%. Uang yang harus dibayar adalah ....",["Rp30.000,00","Rp90.000,00","Rp95.000,00","Rp100.000,00"],1,"Diskon = 25% × 120.000 = 30.000. Harga bayar = 120.000 − 30.000 = Rp90.000,00."],
+["sd","mat",3,"analisis",null,"Jarak dua kota pada peta adalah 4 cm. Skala peta 1 : 500.000. Jarak sebenarnya kedua kota adalah ....",["2 km","20 km","200 km","2.000 km"],1,"Jarak sebenarnya = 4 × 500.000 = 2.000.000 cm. Karena 1 km = 100.000 cm, maka 2.000.000 cm = 20 km."],
+["sd","mat",3,"teliti",null,"Luas lingkaran dengan jari-jari 14 cm adalah .... (π = 22/7)",["88 cm²","308 cm²","616 cm²","1.232 cm²"],2,"Luas = π × r × r = 22/7 × 14 × 14 = 22 × 2 × 14 = 616 cm²."],
+["sd","mat",3,"analisis",null,"Doni bersepeda dengan kecepatan rata-rata 12 km/jam selama 2,5 jam. Jarak yang ditempuh Doni adalah ....",["24 km","27 km","30 km","36 km"],2,"Jarak = kecepatan × waktu = 12 × 2,5 = 30 km."],
+["sd","mat",3,"analisis",null,"Perbandingan kelereng Budi dan Andi adalah 3 : 5. Jumlah kelereng mereka 64 butir. Banyak kelereng Andi adalah ....",["24 butir","35 butir","40 butir","45 butir"],2,"Jumlah perbandingan 3 + 5 = 8. Kelereng Andi = 5/8 × 64 = 40 butir."],
+/* ---- SD Bahasa Indonesia ---- */
+["sd","bi",1,"analisis","s1","Ide pokok bacaan tersebut adalah ....",["Dika memberi pupuk kompos","Ketekunan Dika membuat tanaman cabainya subur","Cabai berbuah lebat","Dika menyiram tanaman setiap pagi"],1,"Semua kalimat menjelaskan usaha Dika merawat tanaman dan hasilnya. Gagasan yang mencakup semuanya adalah ketekunan Dika membuat cabainya subur. Pilihan lain hanya rincian."],
+["sd","bi",1,"teliti","s1","Kata “ketekunan” dalam bacaan memiliki arti yang sama dengan ....",["Kerajinan","Kemalasan","Kepandaian","Kebahagiaan"],0,"Tekun berarti rajin dan sungguh-sungguh. Jadi “ketekunan” sama artinya dengan “kerajinan”."],
+["sd","bi",1,"teliti","s1","Lawan kata “lebat” pada kalimat “berbuah lebat” adalah ....",["Banyak","Subur","Jarang","Besar"],2,"Lebat berarti banyak dan rapat. Lawan katanya adalah jarang (sedikit)."],
+["sd","bi",1,"teliti",null,"Penulisan huruf kapital yang tepat terdapat pada kalimat ....",["kami berlibur ke danau Toba pada hari minggu.","Kami berlibur ke Danau Toba pada hari Minggu.","Kami Berlibur ke danau toba pada Hari minggu.","kami berlibur ke Danau toba pada hari Minggu."],1,"Huruf kapital dipakai di awal kalimat, nama geografi (Danau Toba), dan nama hari (Minggu)."],
+["sd","bi",1,"nalar",null,"Konjungsi yang tepat untuk melengkapi kalimat “Adik ingin bermain bola, ... hujan turun deras.” adalah ....",["karena","tetapi","sehingga","dan"],1,"Kedua bagian kalimat berlawanan (ingin bermain, tetapi hujan). Konjungsi pertentangan yang tepat adalah “tetapi”."],
+["sd","bi",2,"teliti",null,"Kata baku terdapat pada pilihan ....",["Analisa","Praktek","Kualitas","Resiko"],2,"Bentuk baku menurut KBBI: analisis, praktik, kualitas, risiko. Jadi yang sudah baku adalah “kualitas”."],
+["sd","bi",2,"analisis","s6","Langkah yang dilakukan setelah memasukkan potongan mangga ke dalam blender adalah ....",["Mengupas mangga","Menuang jus ke gelas","Menambahkan air matang dan madu","Memotong mangga dadu"],2,"Urutan langkah: kupas & potong → masukkan ke blender → tambahkan air dan madu → blender lalu tuang. Jadi setelah langkah 2 adalah langkah 3."],
+["sd","bi",2,"nalar",null,"Arti peribahasa “Berat sama dipikul, ringan sama dijinjing” adalah ....",["Pekerjaan berat harus dihindari","Suka dan duka ditanggung bersama","Barang ringan mudah dibawa","Orang kuat membantu orang lemah"],1,"Peribahasa ini menggambarkan kebersamaan: senang maupun susah dihadapi bersama-sama."],
+["sd","bi",2,"analisis","s2","Penyebab banjir menurut bacaan tersebut adalah ....",["Hujan turun sebentar","Sampah yang dibuang ke sungai menyumbat saluran air","Rumah warga terlalu dekat jalan","Sungai terlalu dalam"],1,"Bacaan menyebut warga membuang sampah ke sungai sehingga saluran tersumbat; ketika hujan deras, air meluap."],
+["sd","bi",2,"analisis",null,"Kalimat berikut yang merupakan opini adalah ....",["Pantai Kuta terletak di Pulau Bali.","Pemandangan di Pantai Kuta adalah yang paling indah di dunia.","Banyak wisatawan mengunjungi Pantai Kuta saat libur.","Pantai Kuta memiliki pasir berwarna putih kecokelatan."],1,"Opini adalah pendapat pribadi yang belum tentu benar bagi semua orang. Kata “paling indah” menunjukkan penilaian pribadi."],
+["sd","bi",2,"analisis","s5","Watak tokoh Rani dalam bacaan tersebut adalah ....",["Pemalas","Suka menolong","Mudah marah","Sombong"],1,"Walaupun lelah, Rani tetap membantu Sinta. Sikap itu menunjukkan watak suka menolong dan peduli pada teman."],
+["sd","bi",3,"analisis","s3","Amanat cerita tersebut adalah ....",["Kita harus bermain sepanjang hari","Bersiaplah sejak dini dan mau berbagi kepada yang kesulitan","Burung lebih pintar daripada tupai","Musim hujan selalu membawa kesulitan"],1,"Tupai menabung makanan sebelum musim sulit dan tetap mau berbagi. Pesannya: rajin bersiap untuk masa depan dan peduli kepada sesama."],
+["sd","bi",3,"analisis","s4","Simpulan yang tepat berdasarkan data tersebut adalah ....",["Semua siswa kelas 6 menyukai komik","Ensiklopedia adalah bacaan paling disukai","Komik adalah bacaan yang paling banyak disukai siswa kelas 6","Siswa kelas 6 tidak suka membaca novel"],2,"Jumlah terbesar ada pada komik (15 siswa). Pilihan lain tidak sesuai data."],
+["sd","bi",3,"teliti",null,"Kalimat yang efektif adalah ....",["Para siswa-siswa berbaris di lapangan.","Para siswa berbaris di lapangan.","Para siswa-siswa sedang berbaris-baris di lapangan.","Siswa-siswa para berbaris di lapangan."],1,"“Para” sudah menunjukkan jamak, jadi tidak perlu diulang menjadi “siswa-siswa”. Kalimat efektif: “Para siswa berbaris di lapangan.”"],
+["sd","bi",3,"teliti",null,"Penulisan kalimat langsung yang tepat adalah ....",["Ibu berkata, “jangan lupa membawa payung.”","Ibu berkata “Jangan lupa membawa payung”.","Ibu berkata, “Jangan lupa membawa payung.”","Ibu berkata: jangan lupa membawa payung."],2,"Kalimat langsung: ada koma sebelum petikan, petikan diawali huruf kapital, dan tanda titik di dalam tanda petik."],
+/* ---- SMP Matematika ---- */
+["smp","mat",1,"teliti",null,"Hasil dari −8 + 15 − (−6) adalah ....",["1","−1","13","29"],2,"−8 + 15 = 7. Mengurangi bilangan negatif sama dengan menambah: 7 − (−6) = 7 + 6 = 13."],
+["smp","mat",1,"nalar",null,"Nilai x yang memenuhi 3x + 7 = 22 adalah ....",["3","5","7","9"],1,"3x = 22 − 7 = 15, maka x = 15 : 3 = 5."],
+["smp","mat",1,"nalar",null,"Hasil dari 2³ × 2⁴ adalah ....",["64","128","256","4.096"],1,"Sifat pangkat: aᵐ × aⁿ = aᵐ⁺ⁿ. Jadi 2³ × 2⁴ = 2⁷ = 128."],
+["smp","mat",1,"teliti",null,"20% dari 350 adalah ....",["35","70","175","700"],1,"20% × 350 = 20/100 × 350 = 70."],
+["smp","mat",1,"teliti",null,"Urutan bilangan 0,5 ; 2/5 ; 45% ; 0,48 dari yang terkecil adalah ....",["2/5 ; 45% ; 0,48 ; 0,5","0,5 ; 0,48 ; 45% ; 2/5","45% ; 2/5 ; 0,5 ; 0,48","2/5 ; 0,48 ; 45% ; 0,5"],0,"Ubah semua ke desimal: 0,5 ; 0,4 ; 0,45 ; 0,48. Urutan terkecil: 0,4 (2/5) ; 0,45 (45%) ; 0,48 ; 0,5."],
+["smp","mat",2,"nalar",null,"Gradien garis yang melalui titik (1, 2) dan (3, 8) adalah ....",["2","3","4","6"],1,"m = (y₂ − y₁)/(x₂ − x₁) = (8 − 2)/(3 − 1) = 6/2 = 3."],
+["smp","mat",2,"teliti",null,"Sebuah segitiga siku-siku memiliki sisi siku-siku 6 cm dan 8 cm. Panjang sisi miringnya adalah ....",["10 cm","12 cm","14 cm","48 cm"],0,"Teorema Pythagoras: c² = 6² + 8² = 36 + 64 = 100, maka c = 10 cm."],
+["smp","mat",2,"nalar",null,"Diketahui pola bilangan 3, 7, 11, 15, .... Suku ke-20 pola tersebut adalah ....",["75","79","80","83"],1,"Beda tiap suku 4. Uₙ = a + (n − 1)b = 3 + 19 × 4 = 3 + 76 = 79."],
+["smp","mat",2,"nalar",null,"Jika x + y = 10 dan x − y = 4, nilai 2x + y adalah ....",["13","14","17","20"],2,"Jumlahkan kedua persamaan: 2x = 14, x = 7. Maka y = 3. Jadi 2x + y = 14 + 3 = 17."],
+["smp","mat",2,"teliti",null,"Median dari data 4, 7, 5, 9, 6, 8, 5 adalah ....",["5","6","7","8"],1,"Urutkan dahulu: 4, 5, 5, 6, 7, 8, 9. Ada 7 data, median adalah data ke-4, yaitu 6."],
+["smp","mat",2,"analisis",null,"Sebuah dadu dilempar sekali. Peluang muncul mata dadu bilangan prima adalah ....",["1/6","1/3","1/2","2/3"],2,"Bilangan prima pada dadu: 2, 3, 5 (3 kemungkinan). Peluang = 3/6 = 1/2."],
+["smp","mat",2,"analisis",null,"Sebuah proyek dapat diselesaikan 12 pekerja dalam 15 hari. Jika dikerjakan 18 pekerja, proyek selesai dalam ....",["8 hari","10 hari","12 hari","22 hari"],1,"Perbandingan berbalik nilai: 12 × 15 = 18 × n, sehingga n = 180 : 18 = 10 hari."],
+["smp","mat",3,"nalar",null,"Penyelesaian dari x² − 5x + 6 = 0 adalah ....",["x = 1 atau x = 6","x = −2 atau x = −3","x = 2 atau x = 3","x = −1 atau x = 6"],2,"Faktorkan: (x − 2)(x − 3) = 0. Jadi x = 2 atau x = 3. Cek: 2 + 3 = 5 dan 2 × 3 = 6."],
+["smp","mat",3,"teliti",null,"Volume tabung dengan jari-jari 7 cm dan tinggi 10 cm adalah .... (π = 22/7)",["440 cm³","770 cm³","1.540 cm³","3.080 cm³"],2,"V = π r² t = 22/7 × 49 × 10 = 22 × 7 × 10 = 1.540 cm³."],
+["smp","mat",3,"nalar",null,"Diketahui fungsi f(x) = ax + b dengan f(2) = 7 dan f(5) = 16. Nilai f(10) adalah ....",["28","31","33","36"],1,"f(5) − f(2) = 3a = 9, jadi a = 3. Dari 2a + b = 7 didapat b = 1. f(10) = 30 + 1 = 31."],
+["smp","mat",3,"analisis",null,"Rina menabung Rp2.000.000,00 di bank dengan bunga tunggal 6% per tahun. Jumlah tabungan Rina setelah 8 bulan adalah ....",["Rp2.060.000,00","Rp2.080.000,00","Rp2.096.000,00","Rp2.120.000,00"],1,"Bunga 8 bulan = 8/12 × 6% × 2.000.000 = 80.000. Tabungan = 2.000.000 + 80.000 = Rp2.080.000,00."],
+["smp","mat",3,"analisis",null,"Dua sudut saling berpelurus, besarnya (3x + 10)° dan (2x + 20)°. Besar sudut yang pertama adalah ....",["80°","90°","100°","110°"],2,"Sudut berpelurus berjumlah 180°: 5x + 30 = 180, x = 30. Sudut pertama = 3(30) + 10 = 100°."],
+["smp","mat",3,"analisis",null,"Sebuah kubus memiliki volume 64 cm³. Luas permukaan kubus tersebut adalah ....",["64 cm²","96 cm²","128 cm²","384 cm²"],1,"Rusuk = ∛64 = 4 cm. Luas permukaan = 6 × 4 × 4 = 96 cm²."],
+/* ---- SMP Bahasa Indonesia ---- */
+["smp","bi",1,"analisis","p1","Gagasan utama paragraf tersebut adalah ....",["Penyu sering memakan kantong plastik","Plastik terurai dalam ratusan tahun","Mengurangi plastik sekali pakai penting untuk menjaga lingkungan","Tanah dan laut sudah tercemar"],2,"Kalimat-kalimat awal berisi alasan (dampak plastik), lalu ditutup kalimat utama “mengurangi plastik sekali pakai menjadi langkah penting”. Ini paragraf induktif."],
+["smp","bi",1,"teliti",null,"Antonim kata “optimis” adalah ....",["Pesimis","Realistis","Ambisius","Egois"],0,"Optimis berarti berpengharapan baik. Lawannya adalah pesimis, yaitu mudah putus harapan."],
+["smp","bi",1,"teliti",null,"Kata yang tidak baku adalah ....",["Kualitas","Sistem","Apotek","Nasehat"],3,"Bentuk baku menurut KBBI adalah “nasihat”. Kualitas, sistem, dan apotek sudah baku."],
+["smp","bi",1,"nalar",null,"Konjungsi yang tepat untuk kalimat “Jalanan menjadi licin ... hujan turun sejak pagi.” adalah ....",["meskipun","karena","agar","namun"],1,"Hujan adalah penyebab jalanan licin. Konjungsi sebab-akibat yang tepat adalah “karena”."],
+["smp","bi",2,"teliti","p1","Makna kata “terurai” dalam paragraf tersebut adalah ....",["Terkumpul menjadi satu","Hancur menjadi bagian-bagian kecil secara alami","Terbawa arus laut","Berubah warna"],1,"Dalam konteks sampah, terurai berarti hancur atau terpecah menjadi bagian kecil secara alami."],
+["smp","bi",2,"analisis","p2","Watak tokoh Raka yang tergambar dalam kutipan tersebut adalah ....",["Mudah putus asa","Mau berusaha memperbaiki diri","Suka menyalahkan orang lain","Sombong"],1,"Raka kecewa dengan nilainya, tetapi langsung bertekad belajar lebih giat dan pergi ke perpustakaan. Ia mau berusaha memperbaiki diri."],
+["smp","bi",2,"nalar",null,"Kalimat “Angin malam berbisik lembut di telingaku.” menggunakan majas ....",["Hiperbola","Metafora","Personifikasi","Litotes"],2,"Angin diberi sifat manusia, yaitu berbisik. Gaya bahasa yang membuat benda mati seolah hidup disebut personifikasi."],
+["smp","bi",2,"teliti",null,"Bentuk pasif dari kalimat “Pak Budi memperbaiki sepeda itu.” adalah ....",["Sepeda itu memperbaiki Pak Budi.","Sepeda itu diperbaiki oleh Pak Budi.","Pak Budi diperbaiki sepeda itu.","Sepeda itu sedang memperbaiki."],1,"Pada kalimat pasif, objek (sepeda itu) menjadi subjek dan predikat berawalan di-: “diperbaiki oleh Pak Budi”."],
+["smp","bi",2,"nalar",null,"Struktur teks eksposisi yang tepat adalah ....",["Orientasi – komplikasi – resolusi","Tesis – argumentasi – penegasan ulang","Pernyataan umum – deretan penjelas – interpretasi","Tujuan – langkah-langkah – penutup"],1,"Teks eksposisi menyampaikan pendapat: diawali tesis, didukung argumentasi, lalu ditutup penegasan ulang."],
+["smp","bi",2,"teliti",null,"Kalimat yang menggunakan kata baku dengan tepat adalah ....",["Petugas itu merubah jadwal ujian.","Petugas itu mengubah jadwal ujian.","Petugas itu merobah jadwal ujian.","Petugas itu mengrubah jadwal ujian."],1,"Kata dasarnya “ubah”, sehingga mendapat imbuhan me- menjadi “mengubah”. “Merubah” tidak baku."],
+["smp","bi",3,"analisis","p3","Simpulan yang tepat berdasarkan data tersebut adalah ....",["Siswa tidak suka membaca pada bulan Januari","Jumlah peminjaman buku meningkat setiap bulan","Februari adalah bulan dengan peminjaman terbanyak","Peminjaman buku menurun pada bulan Maret"],1,"Data naik dari 120 → 150 → 180, selalu bertambah 30. Simpulannya, peminjaman buku meningkat setiap bulan."],
+["smp","bi",3,"analisis","p4","Makna puisi tersebut adalah ....",["Pohon yang mati tidak akan tumbuh lagi","Setelah kehilangan, selalu ada harapan baru","Musim kemarau membuat daun gugur","Ranting pohon sedang sakit"],1,"Daun gugur melambangkan kehilangan; “tunas baru akan tumbuh dari luka yang perlahan sembuh” melambangkan harapan baru."],
+["smp","bi",3,"analisis","p5","Tujuan penulis dalam paragraf tersebut adalah ....",["Menghibur pembaca dengan cerita lucu","Menjelaskan cara membuat gawai","Meyakinkan pembaca agar membatasi gawai sebelum tidur disertai alasan","Menceritakan pengalaman pribadi penulis"],2,"Penulis memberi alasan (cahaya biru mengganggu tidur) lalu saran “sebaiknya gawai dimatikan”. Tujuannya meyakinkan pembaca."],
+["smp","bi",3,"analisis","p5","Hubungan antarkalimat yang ditandai kata “Akibatnya” dalam paragraf adalah ....",["Pertentangan","Sebab-akibat","Penambahan","Perbandingan"],1,"“Akibatnya” menghubungkan sebab (hormon tidur terhambat) dengan akibat (sulit tidur dan kurang fokus)."],
+["smp","bi",3,"nalar",null,"Paragraf yang kalimat utamanya terletak di akhir paragraf disebut paragraf ....",["Deduktif","Induktif","Campuran","Ineratif"],1,"Paragraf induktif diawali hal-hal khusus dan diakhiri kalimat utama berupa simpulan."]
+].map((r,i)=>({id:i,lv:r[0],s:r[1],d:r[2],k:r[3],p:r[4],q:r[5],o:r[6],a:r[7],e:r[8]}));
+
+const ACH={
+ awaken:["Kebangkitan Pertama","Menjadi Adventurer resmi"],
+ first:["Pukulan Pertama","Menjawab soal pertama dengan benar"],
+ combo5:["Rantai Pengetahuan","Combo ×5 dalam pertarungan"],
+ stage:["Penakluk Stage","Menuntaskan stage dungeon pertama"],
+ boss:["Pemburu Boss","Mengalahkan boss pertama"],
+ perfect:["Akurasi Sempurna","100% benar dalam satu pertarungan"],
+ lv5:["Bintang Naik","Mencapai level 5"],
+ lv10:["Scholar Rank D","Mencapai level 10"],
+ train:["Pelatihan Kebangkitan","Menyelesaikan latihan rekomendasi"]
+};
+
+/* ================= STATE ================= */
+const KEY="tka-awakening-v1";
+const fresh=()=>({v:1,char:null,level:1,exp:0,totalExp:0,gold:0,sp:0,dung:{},rec:{mat:{a:0,c:0},bi:{a:0,c:0},nalar:0,teliti:0,analisis:0,fast:0,clears:0,battles:0},daily:{},ach:[],hist:[],set:{sfx:true,music:false,vol:.6},updatedAt:0});
+let S=fresh();
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh(),JSON.parse(r))}catch(e){}
+function save(){S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ================= HELPERS ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Math.round(n).toLocaleString("id-ID");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const need=L=>Math.round(60+(L-1)*30+((L-1)**2)*1.5);
+const RANKS=[[95,"SSS"],[85,"SS"],[70,"S"],[50,"A"],[35,"B"],[20,"C"],[10,"D"],[1,"E"]];
+const rankOf=L=>RANKS.find(r=>L>=r[0])[1];
+const LVNAME={sd:"TKA SD",smp:"TKA SMP"};
+const SUBJ={mat:"Matematika",bi:"Bahasa Indonesia",mix:"Campuran"};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const acc=s=>s.a?s.c/s.a:0;
+
+function stats(){
+ const j=JOBS[S.char?.job||"mage"],b=j.base,L=S.level,R=S.rec,tot=R.mat.a+R.bi.a,ac=tot?(R.mat.c+R.bi.c)/tot:0;
+ const st={int:b.int+L*2+Math.floor(R.nalar/2),str:b.str+L*2,agi:b.agi+L+Math.floor(R.fast/3),def:b.def+L+R.clears*3,acc:b.acc+L+Math.round(ac*25),ct:b.ct+L+Math.floor(R.analisis/2)};
+ st.hp=100+L*8+st.def*2;st.mp=50+L*3+Math.round(st.int*1.5);return st;
+}
+
+/* ================= AUDIO ================= */
+let AC=null,master=null,music=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.connect(AC.destination)}catch(e){return null}}
+ master.gain.value=S.set.vol;if(AC.state==="suspended")AC.resume();return AC}
+function tone(f,d,type="sine",v=.2,t0=0,f2){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05)}
+function noise(d,v=.2,hp=800){const a=ac();if(!a)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type="highpass";f.frequency.value=hp;g.gain.value=v;s.buffer=b;s.connect(f);f.connect(g);g.connect(master);s.start()}
+function sfx(k){if(!S.set.sfx)return;({
+ click:()=>tone(880,.06,"triangle",.08),
+ ok:()=>{tone(660,.12,"triangle",.15);tone(880,.12,"triangle",.15,.08);tone(1320,.25,"triangle",.15,.16)},
+ no:()=>{tone(220,.3,"sawtooth",.08,0,140)},
+ hit:()=>{noise(.25,.25,1200);tone(180,.2,"square",.08,0,60)},
+ magic:()=>{tone(400,.4,"sine",.15,0,1600);noise(.3,.1,3000)},
+ slash:()=>{noise(.18,.3,2500)},
+ portal:()=>{tone(80,2.2,"sawtooth",.06,0,320);tone(160,2.2,"sine",.1,0,640)},
+ lvl:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,.4,"triangle",.14,i*.09))},
+ boss:()=>{tone(70,1.2,"sawtooth",.12,0,50);tone(105,1.2,"sawtooth",.08)},
+ ach:()=>{tone(988,.15,"sine",.12);tone(1319,.35,"sine",.12,.1)},
+ hurt:()=>{tone(150,.25,"square",.1,0,80);noise(.15,.15,400)}
+}[k]||(()=>{}))()}
+function setMusic(on){const a=on&&ac();if(music){music.forEach(n=>{try{n.stop()}catch(e){}});music=null}
+ if(!on||!a)return;const g=a.createGain();g.gain.value=.05;g.connect(master);music=[];
+ [55,82.4,110,164.8].forEach((f,i)=>{const o=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain();o.type=i%2?"triangle":"sine";o.frequency.value=f;lfo.frequency.value=.07+i*.03;lg.gain.value=.4;const og=a.createGain();og.gain.value=.5;lfo.connect(lg);lg.connect(og.gain);o.connect(og);og.connect(g);o.start();lfo.start();music.push(o,lfo)})}
+
+/* ================= ICONS ================= */
+const I={
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>',
+ map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>',
+ char:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/><circle cx="12" cy="10" r="3"/><path d="M7 17c1.5-2 3-3 5-3s3.5 1 5 3"/></svg>',
+ snd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+ mute:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>',
+ coin:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h5"/></svg>',
+ quest:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/><path d="m9 9 2 2 4-4"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z"/></svg>',
+ book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg>',
+ eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ portal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="12" rx="6" ry="9"/><ellipse cx="12" cy="12" rx="3" ry="5"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="10"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+ int:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a6 6 0 0 0-4 10.5V17h8v-3.5A6 6 0 0 0 12 3zM9 21h6"/></svg>',
+ str:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4 20 10 9 21l-6-6zM4 20l3-3"/></svg>',
+ agi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+ def:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/></svg>',
+ acc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
+ ct:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg>',
+ hp:'<svg viewBox="0 0 24 24" fill="#ff6178"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/></svg>',
+ mp:'<svg viewBox="0 0 24 24" fill="#a98bff"><path d="M12 2s6 7 6 12a6 6 0 0 1-12 0c0-5 6-12 6-12z"/></svg>'
+};
+const jobIcon=(k,c)=>({
+ mage:`<svg viewBox="0 0 40 40"><path d="M20 3 30 33H10z" fill="${c}" opacity=".3"/><circle cx="20" cy="12" r="6" fill="${c}"/><path d="M20 18v19" stroke="${c}" stroke-width="3"/></svg>`,
+ knight:`<svg viewBox="0 0 40 40"><path d="M20 4 33 9v10c0 9-6 14-13 17C13 33 7 28 7 19V9z" fill="${c}" opacity=".35" stroke="${c}" stroke-width="2"/><path d="M20 10v20M13 18h14" stroke="#fff" stroke-width="2.5"/></svg>`,
+ archer:`<svg viewBox="0 0 40 40" fill="none" stroke="${c}" stroke-width="2.5"><path d="M10 4c14 6 14 26 0 32"/><path d="M10 4v32" stroke-width="1"/><path d="M6 20h30M30 15l6 5-6 5"/></svg>`,
+ assassin:`<svg viewBox="0 0 40 40"><path d="M8 32 28 6l4 2-18 28z" fill="${c}"/><path d="M32 32 12 6 8 8l18 28z" fill="${c}" opacity=".5"/></svg>`
+}[k]);
+
+/* ================= AVATAR (original SVG) ================= */
+function shade(h,a){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=a<0?0:255,t=Math.abs(a);r=Math.round(r+(f-r)*t);g=Math.round(g+(f-g)*t);b=Math.round(b+(f-b)*t);return"#"+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
+function avatar(c,opt={}){
+ const j=JOBS[c.job],jc=j.color,hc=HCOL[c.hcol]??HCOL[0],oc=OUT[c.out]??OUT[0],fem=c.pres===1,masc=c.pres===0,u="a"+Math.random().toString(36).slice(2,7);
+ const sk="#fbe3d3",sks="#eebda6",ln="#14121f";
+ const eye={mage:"#9a6bff",knight:"#e0a030",archer:"#2fbf83",assassin:"#ff4f98"}[c.job];
+ const H=`url(#${u}h)`,O=`url(#${u}o)`,M=`url(#${u}m)`,E=`url(#${u}e)`;
+ const defs=`<defs>
+  <radialGradient id="${u}g"><stop offset="0" stop-color="${jc}" stop-opacity=".55"/><stop offset="1" stop-color="${jc}" stop-opacity="0"/></radialGradient>
+  <linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(hc,.28)}"/><stop offset=".45" stop-color="${hc}"/><stop offset="1" stop-color="${shade(hc,-.45)}"/></linearGradient>
+  <linearGradient id="${u}o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(oc,.22)}"/><stop offset=".6" stop-color="${oc}"/><stop offset="1" stop-color="${shade(oc,-.4)}"/></linearGradient>
+  <linearGradient id="${u}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c9d4ea"/><stop offset="1" stop-color="#7d8bab"/></linearGradient>
+  <linearGradient id="${u}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(eye,-.65)}"/><stop offset=".55" stop-color="${eye}"/><stop offset="1" stop-color="${shade(eye,.55)}"/></linearGradient>
+  <linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${sk}"/><stop offset="1" stop-color="${sks}"/></linearGradient>
+ </defs>`;
+ // ---- back hair
+ let back="";
+ if(c.hair===2)back=`<path d="M64 62 Q54 118 62 172 L76 160 L88 176 L100 164 L112 176 L124 160 L138 172 Q146 118 136 62Z" fill="${H}"/><path d="M76 160 L80 120 M124 160 L120 120" stroke="${shade(hc,-.5)}" stroke-width="1.2" fill="none"/>`;
+ if(c.hair===3)back=`<path d="M118 44 Q166 52 160 118 Q156 152 140 168 L146 134 L134 150 Q148 96 122 68Z" fill="${H}"/><path d="M140 70 Q154 100 146 134" stroke="${shade(hc,.4)}" stroke-width="2" fill="none" opacity=".6"/><path d="M116 50 l10 -6 l4 10 l-10 6z" fill="${jc}"/>`;
+ if(c.hair===0&&fem)back=`<path d="M68 70 Q62 110 72 124 L82 112 L80 80Z M132 70 Q138 110 128 124 L118 112 L120 80Z" fill="${H}"/>`;
+ // ---- front hair (bangs with pointed strands)
+ const fh=[
+  `<path d="M67 86 Q62 38 100 30 Q138 38 133 86 L127 70 L123 80 L117 60 L111 78 L104 57 L97 76 L90 58 L86 78 L80 62 L76 80 L71 68Z" fill="${H}"/>`,
+  `<path d="M66 88 L56 58 L69 62 L61 38 L80 47 L82 22 L97 38 L107 16 L114 39 L131 27 L129 50 L145 52 L134 88 L127 68 L121 80 L113 58 L105 76 L97 56 L89 78 L81 60 L75 80Z" fill="${H}"/>`,
+  `<path d="M67 86 Q62 38 100 30 Q138 38 133 86 L127 70 L123 80 L117 60 L110 76 L100 56 L92 76 L86 60 L80 80 L71 68Z" fill="${H}"/><path d="M70 74 Q62 112 68 146 L74 138 L78 146 Q74 110 80 80Z M130 74 Q138 112 132 146 L126 138 L122 146 Q126 110 120 80Z" fill="${H}"/>`,
+  `<path d="M67 86 Q62 36 102 30 Q138 38 133 84 L130 70 L124 76 L120 56 Q106 72 84 68 L90 80 L80 74 L76 84 L71 72Z" fill="${H}"/>`
+ ][c.hair||0];
+ const shine=`<path d="M78 46 Q100 36 122 46" stroke="#fff" stroke-opacity=".45" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M84 52 Q90 49 95 49 M105 49 Q111 49 116 52" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M104 58 L100 70 M90 60 L88 72 M116 62 L117 72" stroke="${shade(hc,-.55)}" stroke-width="1" opacity=".7"/>`;
+ // ---- job pieces
+ let behind="",body="",weapon="",head="";
+ const shadowR=(d)=>`<path d="${d}" fill="#000" opacity=".22" stroke="none"/>`;
+ if(c.job==="mage"){
+  behind=`<path d="M62 116 Q100 104 138 116 L158 278 Q100 290 42 278Z" fill="${shade(oc,-.35)}"/>`;
+  body=`<path d="M70 114 Q100 102 130 114 L150 274 Q100 286 50 274Z" fill="${O}"/>${shadowR("M108 108 Q124 108 130 114 L150 274 Q132 280 116 282Z")}
+   <path d="M50 274 Q100 286 150 274" stroke="#f2c96a" stroke-width="4" fill="none"/><path d="M100 120 L100 280" stroke="#f2c96a" stroke-width="2.5" fill="none"/>
+   <path d="M78 112 L100 146 L122 112 L114 110 L100 132 L86 110Z" fill="#f2c96a"/><rect x="72" y="176" width="56" height="9" fill="${shade(oc,-.5)}"/><circle cx="100" cy="180" r="7" fill="${jc}" stroke="#f2c96a" stroke-width="2"/>`;
+  head=`<path d="M60 72 Q58 22 100 14 Q142 22 140 72 L132 76 Q132 36 100 32 Q68 36 68 76Z" fill="${shade(oc,-.25)}"/><path d="M70 40 Q100 22 130 40" stroke="#f2c96a" stroke-width="2.5" fill="none"/><path d="M100 14 L94 4 L106 4Z" fill="#f2c96a"/>`;
+  weapon=`<path d="M150 74 L146 284" stroke="#5b3b22" stroke-width="6" stroke-linecap="round"/><path d="M147 120 L149 128 M146 180 L148 188" stroke="#f2c96a" stroke-width="7"/><path d="M134 72 Q140 40 150 36 Q160 40 166 72 Q158 56 150 56 Q142 56 134 72Z" fill="#f2c96a"/><path d="M150 44 L160 62 L150 80 L140 62Z" fill="${jc}"/><path d="M150 44 L154 62 L150 80Z" fill="#fff" opacity=".45" stroke="none"/>`;
+ }else if(c.job==="knight"){
+  behind=`<path d="M64 112 Q100 100 136 112 L154 274 L128 264 L100 278 L72 264 L46 274Z" fill="${O}" class="wave"/>`;
+  body=`<path d="M70 114 Q100 102 130 114 L134 200 Q100 212 66 200Z" fill="${shade(oc,-.2)}"/>
+   <path d="M76 116 Q100 106 124 116 L126 172 Q112 186 100 188 Q88 186 74 172Z" fill="${M}"/>${shadowR("M104 110 Q118 110 124 116 L126 172 Q114 184 104 188Z")}
+   <path d="M100 118 L100 184" stroke="${jc}" stroke-width="2.5"/><path d="M86 130 Q100 138 114 130" stroke="${jc}" stroke-width="2" fill="none"/>
+   <path d="M50 122 Q52 104 72 106 Q84 112 80 128 Q66 132 50 122Z" fill="${M}"/><path d="M150 122 Q148 104 128 106 Q116 112 120 128 Q134 132 150 122Z" fill="${M}"/>
+   <path d="M52 122 Q66 128 80 126 M148 122 Q134 128 120 126" stroke="${jc}" stroke-width="2.5" fill="none"/>
+   <path d="M68 190 L132 190 L134 204 L66 204Z" fill="${shade(oc,-.45)}"/><rect x="94" y="188" width="12" height="18" fill="${jc}"/><path d="M70 204 L76 236 L100 228 L124 236 L130 204Z" fill="${M}"/>`;
+  head=`<path d="M68 62 Q100 34 132 62" stroke="${jc}" stroke-width="5" fill="none"/><path d="M100 40 l-5 -8 h10z" fill="${jc}"/>`;
+  weapon=`<path d="M148 212 L148 62 L152 50 L156 62 L156 212Z" fill="${M}"/><path d="M152 54 L152 206" stroke="#fff" stroke-width="1.2" opacity=".8"/><path d="M134 208 Q152 200 170 208 L170 214 Q152 208 134 214Z" fill="${jc}"/><rect x="149" y="214" width="6" height="22" fill="#5b3b22"/><circle cx="152" cy="240" r="5" fill="${jc}"/>
+   <path d="M30 148 Q30 122 56 116 Q82 122 82 148 Q82 186 56 204 Q30 186 30 148Z" fill="${O}"/><path d="M36 148 Q36 128 56 123 Q76 128 76 148 Q76 180 56 196 Q36 180 36 148Z" fill="none" stroke="${jc}" stroke-width="3"/><path d="M56 130 L66 152 L56 186 L46 152Z" fill="${jc}"/><path d="M56 130 L60 152 L56 186Z" fill="#fff" opacity=".45" stroke="none"/>`;
+ }else if(c.job==="archer"){
+  behind=`<g transform="rotate(-20 124 120)"><rect x="116" y="86" width="18" height="74" rx="5" fill="#6b4426"/><path d="M116 96 h18 M116 150 h18" stroke="#f2c96a" stroke-width="3"/><path d="M120 86 l2 -18 l4 18Z M128 86 l2 -20 l4 20Z" fill="${jc}"/></g><path d="M78 108 Q56 150 62 220 L80 200Z" fill="${shade(jc,-.35)}" class="wave"/>`;
+  body=`<path d="M70 114 Q100 102 130 114 L136 214 Q100 224 64 214Z" fill="${O}"/>${shadowR("M106 108 Q122 108 130 114 L136 214 Q122 220 110 222Z")}
+   <path d="M86 110 L100 128 L114 110" stroke="${jc}" stroke-width="3" fill="none"/>
+   <path d="M70 116 L126 198 L120 204 L66 124Z" fill="#7a4c2a"/><rect x="64" y="184" width="72" height="10" fill="#6b4426"/><rect x="93" y="182" width="14" height="14" fill="#f2c96a"/>
+   <path d="M64 214 L60 240 L82 232 L100 244 L118 232 L140 240 L136 214Z" fill="${O}"/><path d="M64 214 Q100 224 136 214" stroke="${jc}" stroke-width="3" fill="none"/>`;
+  head=`<path d="M70 50 Q100 40 130 50" stroke="${jc}" stroke-width="4" fill="none"/><path d="M130 48 Q146 40 152 26 Q140 34 128 40Z" fill="${jc}"/>`;
+  weapon=`<path d="M46 64 Q6 160 46 256 Q20 160 46 64Z" fill="#7a4c2a" stroke-width="6" stroke="#7a4c2a" stroke-linejoin="round"/><path d="M46 64 Q10 160 46 256" stroke="#f2c96a" stroke-width="2" fill="none"/><path d="M46 64 L46 256" stroke="#e9edff" stroke-width="1.2"/><path d="M46 160 H92" stroke="#e9edff" stroke-width="2.5"/><path d="M92 160 l-10 -6 v12z" fill="${jc}"/><path d="M46 160 l8 -5 v10z" fill="${jc}"/>`;
+ }else{
+  behind=`<path d="M86 106 Q58 132 40 176 Q66 160 82 136Z M114 106 Q150 120 168 164 Q140 150 118 130Z" fill="${jc}" class="wave"/>`;
+  body=`<path d="M72 114 Q100 104 128 114 L132 206 Q100 214 68 206Z" fill="${O}"/>${shadowR("M106 108 Q122 108 128 114 L132 206 Q118 212 108 212Z")}
+   <path d="M76 114 L124 184 M124 114 L76 184" stroke="${shade(oc,-.55)}" stroke-width="5"/><path d="M76 116 Q100 132 124 116 L120 102 Q100 114 80 102Z" fill="${jc}"/>
+   <rect x="68" y="196" width="64" height="9" fill="#14121f"/><path d="M100 196 l6 4 l-6 5 l-6 -5z" fill="#f2c96a"/>`;
+  head=c.pres!==1?`<path d="M74 100 Q100 110 126 100 L124 116 Q100 124 76 116Z" fill="${jc}"/><path d="M80 104 Q100 112 120 104" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" fill="none"/>`:"";
+  weapon=`<path d="M152 196 L178 126 L184 130 L160 200Z" fill="${M}"/><path d="M143 192 L167 202" stroke="${jc}" stroke-width="6"/><path d="M48 196 L22 126 L16 130 L40 200Z" fill="${M}"/><path d="M57 192 L33 202" stroke="${jc}" stroke-width="6"/>`;
+ }
+ const armC=c.job==="knight"?M:O;
+ const eyeL=fem?`<path d="M77 83 Q86 73 97 80 L99 78" stroke="${ln}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M77 83 l-4 -3 M78 81 l-3 -5" stroke="${ln}" stroke-width="1.6"/>`:`<path d="M77 82 Q86 75 97 80" stroke="${ln}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ const eyeR=fem?`<path d="M123 83 Q114 73 103 80 L101 78" stroke="${ln}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M123 83 l4 -3 M122 81 l3 -5" stroke="${ln}" stroke-width="1.6"/>`:`<path d="M123 82 Q114 75 103 80" stroke="${ln}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ const iris=(x)=>`<path d="M${x-8} 82 Q${x} 78 ${x+8} 82 L${x+8} 90 Q${x} 98 ${x-8} 90Z" fill="#fff"/><ellipse cx="${x}" cy="87" rx="6.2" ry="8.3" fill="${E}"/><ellipse cx="${x}" cy="86" rx="3" ry="4.6" fill="${shade(eye,-.8)}"/><ellipse cx="${x-2.3}" cy="83.4" rx="2.4" ry="2.8" fill="#fff"/><circle cx="${x+2.6}" cy="91" r="1.2" fill="#fff"/><path d="M${x-6} 94 Q${x} 96.5 ${x+6} 94" stroke="${ln}" stroke-width="1" fill="none" opacity=".6"/>`;
+ const brows=masc?`<path d="M78 71 Q86 67 95 70 M105 70 Q114 67 122 71" stroke="${shade(hc,-.5)}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`:`<path d="M80 71 Q87 68 94 70 M106 70 Q113 68 120 71" stroke="${shade(hc,-.5)}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+ const chin=masc?"M73 66 Q72 98 86 113 Q94 121 100 122 Q106 121 114 113 Q128 98 127 66 Q127 40 100 38 Q73 40 73 66Z":"M74 66 Q73 96 87 112 Q95 120 100 120 Q105 120 113 112 Q127 96 126 66 Q126 40 100 38 Q74 40 74 66Z";
+ const face=`<path d="M92 110 L92 126 Q100 130 108 126 L108 110Z" fill="${sks}"/>
+  <ellipse cx="73" cy="88" rx="4" ry="7" fill="${sks}"/><ellipse cx="127" cy="88" rx="4" ry="7" fill="${sks}"/>
+  <path d="${chin}" fill="url(#${u}s)"/>
+  <path d="M74 64 Q100 74 126 64 L126 76 Q100 84 74 76Z" fill="${sks}" opacity=".55" stroke="none"/>
+  <g stroke="none">${iris(87)}${iris(113)}</g>${eyeL}${eyeR}${brows}
+  <path d="M100.5 96 L99 101 L101.5 101.5" stroke="${shade(sks,-.25)}" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="80" cy="99" rx="5.5" ry="2.6" fill="#ff8fa3" opacity=".4" stroke="none"/><ellipse cx="120" cy="99" rx="5.5" ry="2.6" fill="#ff8fa3" opacity=".4" stroke="none"/>
+  <path d="M96 107 Q100 ${fem?110:109} 104 107" stroke="#a5473f" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+ return `<svg class="av ${opt.cls||""}" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Karakter ${esc(j.name)}">${defs}
+ <ellipse cx="100" cy="160" rx="96" ry="140" fill="url(#${u}g)" class="glow"/>
+ <ellipse cx="100" cy="284" rx="58" ry="9" fill="${jc}" opacity=".35"/>
+ <g class="${opt.still?"":"idle"}"><g stroke="${ln}" stroke-width="1.5" stroke-linejoin="round">
+  ${behind}${back}
+  <g class="${opt.still?"":"breath"}">
+   <path d="M83 198 L97 198 L96 262 L85 262Z M103 198 L117 198 L115 262 L104 262Z" fill="#1c2240"/>
+   <path d="M78 254 L98 254 L99 280 L72 280 Q72 266 78 254Z M102 254 L122 254 Q128 266 128 280 L101 280Z" fill="#3a2a22"/><path d="M80 258 L96 258 M104 258 L120 258" stroke="${jc}" stroke-width="2.5"/>
+   ${body}
+   <path d="M66 116 Q56 120 56 134 L54 186 L66 188 L70 136Z" fill="${armC}"/>
+   <path d="M134 116 Q144 120 144 134 L146 186 L134 188 L130 136Z" fill="${armC}"/>
+   <path d="M53 182 L67 184 L66 190 L52 188Z M133 184 L147 182 L148 188 L134 190Z" fill="${jc}"/>
+   <ellipse cx="59" cy="195" rx="7" ry="8" fill="${sk}"/><ellipse cx="141" cy="195" rx="7" ry="8" fill="${sk}"/>
+  </g>
+  ${face}${fh}${head}
+ </g>
+ <g stroke="none">${shine}</g>
+ <g stroke="${ln}" stroke-width="1.5" stroke-linejoin="round">${weapon}</g>
+ ${c.job==="mage"?`<circle cx="150" cy="62" r="20" fill="${jc}" opacity=".35" class="glow"/>`:""}
+ </g></svg>`;
+}
+
+/* ================= MONSTERS (original SVG) ================= */
+function monster(m,boss){
+ const c=m.c,u="m"+Math.random().toString(36).slice(2,7);
+ const eyes=(y,s=1)=>`<g><ellipse cx="${100-18*s}" cy="${y}" rx="${9*s}" ry="${11*s}" fill="#fff"/><circle cx="${100-16*s}" cy="${y+2}" r="${5*s}" fill="#1a1030"/><circle cx="${100-18*s}" cy="${y-1}" r="${2*s}" fill="#fff"/><ellipse cx="${100+18*s}" cy="${y}" rx="${9*s}" ry="${11*s}" fill="#fff"/><circle cx="${100+16*s}" cy="${y+2}" r="${5*s}" fill="#1a1030"/><circle cx="${100+14*s}" cy="${y-1}" r="${2*s}" fill="#fff"/>${boss?`<path d="M${100-30*s} ${y-16*s} L${100-8*s} ${y-9*s} M${100+30*s} ${y-16*s} L${100+8*s} ${y-9*s}" stroke="#1a1030" stroke-width="${4*s}" stroke-linecap="round"/>`:""}</g>`;
+ let b="";
+ if(m.t==="sprout")b=`<path d="M40 160 Q26 90 100 80 Q174 90 160 160 Q100 182 40 160Z" fill="${c}"/><path d="M52 150 Q100 166 148 150" stroke="#000" stroke-opacity=".15" stroke-width="8" fill="none"/><path d="M100 82 Q92 56 72 52 Q86 74 100 82 Q108 54 132 48 Q120 72 100 82" fill="#9cf2b8"/>${eyes(120)}<path d="M88 146 Q100 154 112 146" stroke="#1a1030" stroke-width="3" fill="none"/>${boss?`<path d="M60 92 L50 50 L72 76 L80 40 L94 74 M140 92 L150 50 L128 76 L120 40 L106 74" stroke="#6b4a2a" stroke-width="7" fill="none" stroke-linecap="round"/>`:""}`;
+ if(m.t==="crystal")b=`<path d="M100 30 L140 80 L150 150 L100 180 L50 150 L60 80Z" fill="${c}"/><path d="M100 30 L100 180 M60 80 L140 80 M50 150 L150 150" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><path d="M40 100 L24 70 L46 84Z M160 100 L176 70 L154 84Z" fill="${c}" opacity=".8"/>${eyes(110)}<path d="M90 140 h20" stroke="#1a1030" stroke-width="4"/>${boss?`<path d="M62 92 L30 120 L46 150 M138 92 L170 120 L154 150" stroke="${c}" stroke-width="14" stroke-linecap="round"/>`:""}`;
+ if(m.t==="armor")b=`<path d="M56 70 Q100 20 144 70 L150 140 Q100 160 50 140Z" fill="${c}"/><path d="M60 104 H140" stroke="#1a1030" stroke-width="16"/><circle cx="82" cy="104" r="5" fill="#7ae8ff"/><circle cx="118" cy="104" r="5" fill="#7ae8ff"/><path d="M100 30 V140" stroke="#fff" stroke-opacity=".3" stroke-width="3"/><path d="M60 156 Q100 174 140 156 L132 186 Q100 196 68 186Z" fill="${c}" opacity=".85"/><rect x="18" y="120" width="26" height="30" rx="8" fill="${c}"/><rect x="156" y="120" width="26" height="30" rx="8" fill="${c}"/>${boss?`<path d="M100 26 Q120 4 150 12 Q124 20 112 40" fill="#ff6178"/>`:""}`;
+ if(m.t==="wisp")b=`<path d="M100 20 Q140 70 140 120 Q140 170 100 176 Q60 170 60 120 Q60 70 100 20Z" fill="${c}"/><path d="M100 60 Q122 96 122 126 Q122 156 100 158 Q78 156 78 126 Q78 96 100 60Z" fill="#fff" opacity=".35"/>${eyes(118,.8)}<circle cx="40" cy="80" r="8" fill="${c}" class="tw"/><circle cx="164" cy="64" r="6" fill="${c}" class="tw"/><circle cx="156" cy="150" r="7" fill="${c}" class="tw"/>${boss?`<circle cx="100" cy="110" r="84" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="6 10"/>`:""}`;
+ if(m.t==="shade")b=`<path d="M46 80 L58 30 L84 70 Q100 64 116 70 L142 30 L154 80 Q172 130 140 164 Q100 186 60 164 Q28 130 46 80Z" fill="${c}"/><path d="M60 40 L70 66 M140 40 L130 66" stroke="#ffb6e1" stroke-width="5"/><path d="M150 150 Q190 150 180 110" stroke="${c}" stroke-width="16" fill="none" stroke-linecap="round"/>${eyes(112)}<path d="M94 140 L100 146 L106 140" stroke="#1a1030" stroke-width="3" fill="none"/>`;
+ if(m.t==="seraph")b=`<path d="M70 100 Q20 60 10 110 Q40 100 50 130 Q36 140 30 160 Q60 140 76 130Z M130 100 Q180 60 190 110 Q160 100 150 130 Q164 140 170 160 Q140 140 124 130Z" fill="#fff" opacity=".85"/><path d="M100 40 L140 110 L100 180 L60 110Z" fill="${c}"/><circle cx="100" cy="110" r="22" fill="#fff" opacity=".5"/>${eyes(108,.7)}<ellipse cx="100" cy="30" rx="26" ry="6" fill="none" stroke="#ffe39a" stroke-width="4"/>`;
+ const crown=boss?`<path d="M74 ${m.t==="armor"?26:m.t==="seraph"?14:40} l8 -22 l10 14 l8 -18 l8 18 l10 -14 l8 22z" fill="#f2c96a" stroke="#a87a20" stroke-width="2"/>`:"";
+ return `<svg class="ms" viewBox="0 0 200 200" role="img" aria-label="${esc(m.n)}"><defs><radialGradient id="${u}"><stop offset="0" stop-color="${c}" stop-opacity=".5"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="110" r="96" fill="url(#${u})"/><ellipse cx="100" cy="192" rx="56" ry="7" fill="#000" opacity=".45"/><g class="mfloat">${b}${crown}</g></svg>`;
+}
+
+/* ================= SCENES ================= */
+function scene(t){
+ const T={
+  forest:["#0b2a2a","#041012","#7ae8a4"],crystal:["#1a1446","#060818","#7ae8ff"],castle:["#1d1b3a","#08070f","#f2c96a"],
+  tower:["#2a1250","#08041a","#b48bff"],shadow:["#1a0a24","#030106","#ff5fa2"],celestial:["#2b4a8a","#0a1030","#ffe39a"],home:["#14214a","#05070f","#7ae8ff"]
+ }[t]||["#14214a","#05070f","#7ae8ff"];
+ const u="s"+Math.random().toString(36).slice(2,7);
+ let s="";
+ const stars=Array.from({length:40},(_,i)=>`<circle cx="${(i*197)%800}" cy="${(i*83)%220}" r="${i%3?1:1.8}" fill="#fff" opacity=".7" class="${i%4?"":"tw"}"/>`).join("");
+ if(t==="forest")s=`<circle cx="620" cy="90" r="46" fill="#e8fff2" opacity=".85"/>${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<path d="M${i*72-20} 450 L${i*72+20} ${230+(i*37)%70} L${i*72+60} 450Z" fill="#06201c"/>`).join("")}${[0,1,2,3,4,5,6,7,8].map(i=>`<path d="M${i*100-40} 450 L${i*100+10} ${290+(i*53)%60} L${i*100+60} 450Z" fill="#031512"/>`).join("")}${Array.from({length:18},(_,i)=>`<circle cx="${(i*131)%800}" cy="${300+(i*47)%130}" r="2.5" fill="${T[2]}" class="tw"/>`).join("")}`;
+ if(t==="crystal")s=`${[60,180,330,470,600,730].map((x,i)=>`<path d="M${x-40} 450 L${x} ${250-(i%3)*40} L${x+40} 450Z" fill="${i%2?"#6fd8ff":"#a78bff"}" opacity=".55"/><path d="M${x} ${250-(i%3)*40} L${x} 450" stroke="#fff" opacity=".3"/>`).join("")}<path d="M0 0 Q400 120 800 0 V60 Q400 170 0 60Z" fill="#020410"/>${Array.from({length:12},(_,i)=>`<path d="M${i*70} 0 L${i*70+15} ${40+(i*29)%60} L${i*70+30} 0Z" fill="#7ae8ff" opacity=".4"/>`).join("")}`;
+ if(t==="castle")s=`<circle cx="160" cy="100" r="40" fill="#ffe7b0" opacity=".8"/><path d="M300 450 V230 h30 v-30 h20 v30 h40 v-80 l25 -40 l25 40 v80 h40 v-30 h20 v30 h30 V450Z" fill="#0c0a1c"/><path d="M200 450 V300 l20 -30 l20 30 V450Z M560 450 V290 l20 -30 l20 30 V450Z" fill="#0c0a1c"/><rect x="408" y="180" width="10" height="16" fill="#f2c96a" opacity=".8" class="tw"/><rect x="340" y="260" width="8" height="12" fill="#f2c96a" opacity=".7"/><path d="M0 400 Q400 360 800 400 V450 H0Z" fill="#05040b"/>`;
+ if(t==="tower")s=`<path d="M370 450 L385 120 L400 70 L415 120 L430 450Z" fill="#0d0620"/><ellipse cx="400" cy="140" rx="90" ry="16" fill="none" stroke="#b48bff" stroke-width="3" opacity=".7"/><ellipse cx="400" cy="220" rx="130" ry="22" fill="none" stroke="#b48bff" stroke-width="2" opacity=".5"/><circle cx="400" cy="70" r="14" fill="#e3d4ff" class="glow"/><path d="M0 420 Q200 380 400 420 T800 410 V450 H0Z" fill="#05020e"/>`;
+ if(t==="shadow")s=`<path d="M200 40 Q260 200 180 420" stroke="#ff5fa2" stroke-width="3" fill="none" opacity=".7"/><path d="M600 20 Q540 220 640 430" stroke="#8f63ff" stroke-width="4" fill="none" opacity=".7"/><ellipse cx="400" cy="200" rx="120" ry="160" fill="#8f63ff" opacity=".12"/><path d="M0 380 L120 330 L240 370 L360 320 L480 360 L600 310 L800 360 V450 H0Z" fill="#030106"/>`;
+ if(t==="celestial")s=`${[120,260,540,680].map(x=>`<rect x="${x}" y="200" width="22" height="250" fill="#e9edff" opacity=".25"/><rect x="${x-8}" y="190" width="38" height="12" fill="#e9edff" opacity=".3"/>`).join("")}${[0,1,2,3].map(i=>`<ellipse cx="${i*240+60}" cy="${380+(i%2)*20}" rx="180" ry="40" fill="#fff" opacity=".12"/>`).join("")}<circle cx="400" cy="120" r="60" fill="#ffe39a" opacity=".5" class="glow"/>`;
+ if(t==="home")s=`<circle cx="640" cy="110" r="60" fill="#7ae8ff" opacity=".12"/><path d="M0 330 L90 280 L170 320 L260 250 L360 310 L470 240 L560 300 L660 260 L800 310 V450 H0Z" fill="#081030"/><path d="M520 300 V200 h14 v-18 h10 v18 h20 v-50 l14 -26 l14 26 v50 h20 v-18 h10 v18 h14 V300Z" fill="#060c24"/><ellipse cx="200" cy="220" rx="40" ry="62" fill="none" stroke="#7ae8ff" stroke-width="3" opacity=".7" class="glow"/><ellipse cx="200" cy="220" rx="26" ry="44" fill="#3fa9ff" opacity=".25"/><path d="M0 380 Q400 340 800 380 V450 H0Z" fill="#03050e"/>`;
+ return `<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T[0]}"/><stop offset="1" stop-color="${T[1]}"/></linearGradient><radialGradient id="${u}r" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="${T[2]}" stop-opacity=".22"/><stop offset="1" stop-color="${T[2]}" stop-opacity="0"/></radialGradient></defs><rect width="800" height="450" fill="url(#${u})"/>${stars}<rect width="800" height="450" fill="url(#${u}r)"/>${s}<rect width="800" height="450" fill="url(#${u}r)" opacity=".5"/></svg>`;
+}
+
+/* ================= PARTICLES ================= */
+const cv=$("fx"),cx=cv.getContext("2d");let parts=[],pcol="122,232,255",W=0,H=0;
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}
+addEventListener("resize",rs);rs();
+for(let i=0;i<70;i++)parts.push({x:Math.random(),y:Math.random(),r:Math.random()*2+.5,s:Math.random()*.0006+.0002,a:Math.random()});
+function loop(){cx.clearRect(0,0,W,H);for(const p of parts){p.y-=p.s;p.a+=.02;if(p.y<-.02){p.y=1.02;p.x=Math.random()}const al=.35+Math.sin(p.a)*.3;cx.beginPath();cx.arc(p.x*W,p.y*H,p.r*devicePixelRatio,0,7);cx.fillStyle=`rgba(${pcol},${al})`;cx.shadowBlur=10;cx.shadowColor=`rgba(${pcol},1)`;cx.fill()}if(!RM)requestAnimationFrame(loop)}
+loop();
+
+/* ================= SCREENS ================= */
+function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)}
+function toast(t,s){const d=document.createElement("div");d.className="tst";d.innerHTML=I.star+`<div><b>${esc(t)}</b><small>${esc(s)}</small></div>`;$("toast").append(d);setTimeout(()=>d.remove(),4200)}
+function unlock(k){if(S.ach.some(a=>a.k===k))return;S.ach.push({k,t:Date.now()});sfx("ach");toast("Achievement: "+ACH[k][0],ACH[k][1]);save()}
+function sndIcon(){return S.set.sfx||S.set.music?I.snd:I.mute}
+
+/* ---- OPENING ---- */
+let opT=[];
+function opening(){
+ show("opening");pcol="122,232,255";
+ $("op-snd").innerHTML=sndIcon();
+ $("portal").innerHTML=`<svg viewBox="0 0 400 400"><defs><radialGradient id="pg"><stop offset="0" stop-color="#e8f7ff"/><stop offset=".25" stop-color="#7ae8ff"/><stop offset=".6" stop-color="#3f6bff" stop-opacity=".6"/><stop offset="1" stop-color="#1a0a5a" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="200" cy="200" r="190" fill="url(#pg)" opacity=".35" class="pulse"/>
+  <g class="spin"><circle cx="200" cy="200" r="150" fill="none" stroke="#7ae8ff" stroke-width="2" stroke-dasharray="4 14"/>${Array.from({length:12},(_,i)=>`<text x="200" y="58" fill="#7ae8ff" font-size="14" text-anchor="middle" transform="rotate(${i*30} 200 200)" font-family="Cinzel" opacity=".8">${"ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃ"[i]}</text>`).join("")}</g>
+  <g class="spin r"><circle cx="200" cy="200" r="120" fill="none" stroke="#8f63ff" stroke-width="3" stroke-dasharray="40 10 4 10"/></g>
+  <ellipse cx="200" cy="200" rx="78" ry="110" fill="url(#pg)" class="pulse"/>
+  <ellipse cx="200" cy="200" rx="78" ry="110" fill="none" stroke="#e8f7ff" stroke-width="3"/>
+  <ellipse cx="200" cy="200" rx="40" ry="70" fill="#fff" opacity=".35" class="pulse"/></svg>`;
+ const L=[...document.querySelectorAll(".opl")];L.forEach(l=>l.className="opl");$("portal").className="";$("op-ui").className="";
+ opT.forEach(clearTimeout);opT=[];
+ L.forEach((l,i)=>{opT.push(setTimeout(()=>{l.classList.add("v");sfx("click")},800+i*2300));opT.push(setTimeout(()=>l.classList.add("out"),800+i*2300+1900))});
+ opT.push(setTimeout(()=>{$("portal").classList.add("v");sfx("portal")},7600));
+ opT.push(setTimeout(()=>$("op-ui").classList.add("v"),8800));
+}
+$("op-skip").onclick=()=>{opT.forEach(clearTimeout);document.querySelectorAll(".opl").forEach(l=>l.className="opl");$("portal").classList.add("v");$("op-ui").classList.add("v")};
+$("op-snd").onclick=()=>{S.set.sfx=!S.set.sfx;S.set.music=S.set.sfx;setMusic(S.set.music);save();$("op-snd").innerHTML=sndIcon();sfx("click")};
+$("op-begin").onclick=()=>{sfx("portal");$("portal").classList.add("zoom");$("op-ui").classList.remove("v");setTimeout(()=>{const f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go")},700);setTimeout(()=>{if(S.char)enterMain();else creation()},1300)};
+
+/* ---- CREATION ---- */
+let C={step:0,name:"",lv:"sd",job:"mage",pres:2,hair:0,hcol:0,out:0};
+function creation(){show("create");C.step=0;drawC()}
+function drawC(){
+ const j=JOBS[C.job];document.documentElement.style.setProperty("--jc",j.color);
+ const steps=["Identitas","Job","Penampilan"].map((s,i)=>`<span class="${i===C.step?"on":""}">${i+1}. ${s}</span>`).join("");
+ let h="";
+ if(C.step===0)h=`<h1 class="ctitle">Siapa Namamu, Adventurer?</h1><p class="csub">Gerbang telah memilihmu. Tuliskan nama yang akan dikenal di seluruh Aetheria, lalu pilih jenjang ujianmu.</p>
+  <div class="field"><label for="cname" class="mut" style="text-align:center">Nama karakter (bukan nama asli juga boleh)</label><input id="cname" maxlength="16" value="${esc(C.name)}" placeholder="contoh: Arka"></div>
+  <div class="lvls">${["sd","smp"].map(k=>`<button class="lv ${C.lv===k?"on":""}" data-lv="${k}"><b>${LVNAME[k]}</b><span class="mut">${k==="sd"?"Kelas 6 SD · Bahasa Indonesia & Matematika":"Kelas 9 SMP · Bahasa Indonesia & Matematika"}</span></button>`).join("")}</div>
+  <div class="cnav"><button class="btn gold" id="cnext">Lanjut: Pilih Job</button></div>`;
+ if(C.step===1){const st=j.base;h=`<h1 class="ctitle">Pilih Jalan Kekuatanmu</h1><p class="csub">Setiap job punya gaya bertarung dan skill berbeda di dalam dungeon.</p>
+  <div class="jobsel"><div class="joblist">${Object.entries(JOBS).map(([k,v])=>`<button class="jb ${C.job===k?"on":""}" data-job="${k}" style="--jc:${v.color}">${jobIcon(k,v.color)}<span><b>${v.name}</b><small>${v.tag}</small></span></button>`).join("")}</div>
+  <div class="stage"><div class="jname"><h2>${j.name}</h2><div style="color:${j.color};font-weight:700;letter-spacing:.15em;font-size:13px">${j.spec.toUpperCase()}</div></div><div class="ring"></div>${avatar({...C})}</div>
+  <div class="pan info"><h3>${I.book} Profil Job</h3><p style="margin:0 0 12px;font-size:15px">${j.desc}</p>
+   ${Object.keys(STAT_META).map(k=>`<div class="row"><span class="mut">${STAT_META[k][0]}</span><div class="bar"><i style="width:${st[k]/16*100}%;background:${j.color}"></i></div><b>${st[k]}</b></div>`).join("")}
+   <h3 style="margin-top:16px">${I.star} Skill</h3>${j.skills.map(s=>`<div class="skl"><div class="ic">${jobIcon(C.job,j.color)}</div><div><b>${s[0]} <span style="color:#b69bff;font-size:12px">${s[1]} MP</span></b><small>${s[3]}</small></div></div>`).join("")}
+   <div class="skl"><div class="ic" style="border-color:var(--gold)">${I.star}</div><div><b>Kemampuan Spesial</b><small>${j.passive}</small></div></div></div></div>
+  <div class="cnav"><button class="btn ghost" id="cback">Kembali</button><button class="btn gold" id="cnext">Lanjut: Penampilan</button></div>`}
+ if(C.step===2)h=`<h1 class="ctitle">Bentuk Wujudmu</h1><p class="csub">Atur penampilan ${j.name} milikmu.</p>
+  <div class="look"><div class="stage" style="min-height:540px"><div class="jname"><h2>${esc(C.name||"Adventurer")}</h2><div style="color:${j.color};font-weight:700;letter-spacing:.15em;font-size:13px">${j.name.toUpperCase()} · ${LVNAME[C.lv]}</div></div><div class="ring"></div>${avatar({...C})}</div>
+  <div class="pan">
+   <div class="opt"><b>Presentasi</b><div class="chips">${PRES.map((p,i)=>`<button class="chip ${C.pres===i?"on":""}" data-k="pres" data-v="${i}">${p}</button>`).join("")}</div></div>
+   <div class="opt"><b>Gaya rambut</b><div class="chips">${HAIR.map((p,i)=>`<button class="chip ${C.hair===i?"on":""}" data-k="hair" data-v="${i}">${p}</button>`).join("")}</div></div>
+   <div class="opt"><b>Warna rambut</b><div class="chips">${HCOL.map((p,i)=>`<button class="sw ${C.hcol===i?"on":""}" style="background:${p}" data-k="hcol" data-v="${i}" aria-label="Warna rambut ${i+1}"></button>`).join("")}</div></div>
+   <div class="opt"><b>Warna pakaian</b><div class="chips">${OUT.map((p,i)=>`<button class="sw ${C.out===i?"on":""}" style="background:${p}" data-k="out" data-v="${i}" aria-label="Warna pakaian ${i+1}"></button>`).join("")}</div></div>
+  </div></div>
+  <div class="cnav"><button class="btn ghost" id="cback">Kembali</button><button class="btn gold" id="cnext">Konfirmasi Karakter</button></div>`;
+ $("cbody").innerHTML=`<div class="steps">${steps}</div>`+h;
+ const nm=$("cname");if(nm)nm.oninput=()=>C.name=nm.value;
+ document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{C.lv=b.dataset.lv;sfx("click");drawC()});
+ document.querySelectorAll("[data-job]").forEach(b=>b.onclick=()=>{C.job=b.dataset.job;sfx("magic");drawC()});
+ document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{C[b.dataset.k]=+b.dataset.v;sfx("click");drawC()});
+ $("cback")&&($("cback").onclick=()=>{C.step--;sfx("click");drawC()});
+ $("cnext").onclick=()=>{
+  if(C.step===0){C.name=(C.name||"").trim();if(!C.name){nm.focus();nm.style.borderColor="var(--red)";nm.placeholder="Nama wajib diisi";return}}
+  sfx("click");if(C.step<2){C.step++;drawC();scrollTo(0,0);return}
+  S.char={name:C.name,lv:C.lv,job:C.job,pres:C.pres,hair:C.hair,hcol:C.hcol,out:C.out,created:Date.now()};save();
+  $("cf-av").innerHTML=avatar(S.char);$("confirm").classList.add("on");sfx("lvl");
+  setTimeout(()=>{$("confirm").classList.remove("on");enterMain();unlock("awaken")},4200);
+ };
+}
+
+/* ---- MAIN ---- */
+let view="home";
+function enterMain(){show("main");pcol="122,232,255";document.documentElement.style.setProperty("--jc",JOBS[S.char.job].color);go(location.hash.slice(1)||view)}
+function go(v){if(!["home","map","char"].includes(v))v="home";view=v;
+ $("nav").innerHTML=[["home","HOME",I.home],["map","WORLD MAP",I.map],["char","CHARACTER",I.char]].map(n=>`<button class="nv ${v===n[0]?"on":""}" data-v="${n[0]}">${n[2]}<span>${n[1]}</span></button>`).join("");
+ document.querySelectorAll(".nv").forEach(b=>b.onclick=()=>{sfx("click");go(b.dataset.v)});
+ document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+ try{history.replaceState(null,"","#"+v)}catch(e){}
+ top();({home:home,map:mapView,char:charView})[v]();scrollTo(0,0)}
+addEventListener("hashchange",()=>{if($("main").classList.contains("on"))go(location.hash.slice(1))});
+function top(){$("tstat").innerHTML=`<span class="nm"><b>${esc(S.char.name)}</b> <span class="mut">Lv ${S.level} · ${JOBS[S.char.job].name}</span></span><span class="tag" style="border-color:var(--gold);color:var(--gold)">Rank ${rankOf(S.level)}</span><span class="g">${I.coin}${fmt(S.gold)}</span><button class="ibtn" id="tsnd" aria-label="Suara">${sndIcon()}</button><button class="ibtn" id="tset" aria-label="Pengaturan">${I.gear}</button>`;
+ $("tsnd").onclick=()=>{const on=!(S.set.sfx||S.set.music);S.set.sfx=on;S.set.music=on;setMusic(on);save();top();sfx("click")};
+ $("tset").onclick=settings}
+
+function nextStage(){for(const d of DUNG){if(!open(d))break;const p=S.dung[d.id]||{st:0};if(p.st<4)return{d,i:p.st}}return null}
+function open(d){const i=DUNG.indexOf(d);return i===0||(S.dung[DUNG[i-1].id]?.st||0)>=4}
+function dailyQ(){const t=today();if(S.daily.date!==t)S.daily={date:t,mat:0,bi:0,acc80:0,stage:0,claimed:[]};return S.daily}
+const QUESTS=[["mat","Selesaikan 10 soal Matematika",10],["bi","Selesaikan 10 soal Bahasa Indonesia",10],["acc80","Raih akurasi 80% dalam satu pertarungan",1],["stage","Tuntaskan satu stage dungeon",1]];
+function weakest(){const R=S.rec;const m=R.mat.a>=3?acc(R.mat):null,b=R.bi.a>=3?acc(R.bi):null;
+ if(m===null&&b===null)return null;if(m===null)return"mat";if(b===null)return"bi";return m<=b?"mat":"bi"}
+
+function home(){
+ const st=S.level,nx=need(S.level),ns=nextStage(),dq=dailyQ(),R=S.rec,w=weakest(),j=JOBS[S.char.job];
+ const recent=S.ach.slice(-3).reverse();
+ const avail=DUNG.filter(open).slice(-2).reverse();
+ $("v-home").innerHTML=`
+ <div class="hero"><div class="bgs">${scene("home")}</div>${avatar(S.char)}
+  <div class="txt"><div class="wb">WELCOME BACK, ADVENTURER</div><h1>${esc(S.char.name)}</h1>
+   <div class="mut" style="margin-top:6px">${j.name} · ${LVNAME[S.char.lv]} · Penjelajah Aetheria</div>
+   <div class="lvrow"><div class="lvn"><small>Lv</small>${st}</div><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:13px" class="mut"><span>EXP</span><span>${fmt(S.exp)} / ${fmt(nx)}</span></div><div class="bar" style="height:12px"><i style="width:${S.exp/nx*100}%"></i></div></div><div class="rank" title="Rank">${rankOf(st)}</div></div>
+   <p class="mut" style="font-size:14px;margin:0 0 16px">Total EXP ${fmt(S.totalExp)} · Skill Point ${S.sp} · ${R.clears} stage dituntaskan</p>
+   ${ns?`<button class="btn gold" id="cont" style="font-size:17px">${I.portal} Lanjutkan Petualangan: ${ns.d.name} · ${STAGES[ns.i].n}</button>`:`<button class="btn gold" id="cont">Semua dungeon ditaklukkan!</button>`}
+  </div></div>
+ <div class="grid">
+  <div class="pan"><h3>${I.quest} Daily Mission</h3>${QUESTS.map(q=>{const v=Math.min(dq[q[0]],q[2]),done=v>=q[2],cl=dq.claimed.includes(q[0]);return `<div class="q"><span style="font-size:14px">${q[1]} <span class="mut">(${v}/${q[2]})</span></span>${cl?`<span class="tag" style="color:var(--grn)">Diklaim</span>`:`<button class="btn ${done?"gold":"ghost"}" data-claim="${q[0]}" ${done?"":"disabled"}>+40 EXP</button>`}<div class="bar gold"><i style="width:${v/q[2]*100}%"></i></div></div>`}).join("")}</div>
+  <div class="pan"><h3>${I.book} Academic Progress</h3>
+   ${["mat","bi"].map(k=>`<div class="subj"><div><span>${SUBJ[k]}</span><b>${R[k].a?Math.round(acc(R[k])*100)+"%":"–"}</b></div><div class="bar"><i style="width:${acc(R[k])*100}%;${k==="bi"?"background:linear-gradient(90deg,#8f63ff,#ff5fa2)":""}"></i></div><small class="mut">${R[k].c} benar dari ${R[k].a} soal</small></div>`).join("")}
+   <div class="subj"><div><span>Pertarungan</span><b>${R.battles}</b></div></div></div>
+  <div class="pan"><h3>${I.eye} Recommended Training</h3>
+   ${w?`<p style="margin:0 0 6px;font-size:15px"><b style="color:var(--gold)">Academic Awakening</b> mendeteksi bahwa <b>${SUBJ[w]}</b> adalah area yang paling perlu kamu kembangkan ${R[w].a>=3?`(akurasi ${Math.round(acc(R[w])*100)}%)`:"(belum banyak dilatih)"}.</p><p class="mut" style="font-size:14px;margin:0 0 12px">Latihan 5 soal di Training Grounds. Bonus EXP ×1,5 dan ${w==="mat"?"Intelligence":"Critical Thinking"} ikut naik.</p><button class="btn" id="train" data-s="${w}">Mulai Latihan ${SUBJ[w]}</button>`
+   :`<p style="margin:0 0 12px;font-size:15px">Belum ada cukup data. Selesaikan beberapa soal agar sistem <b style="color:var(--gold)">Academic Awakening</b> bisa membaca kekuatan dan kelemahanmu.</p><button class="btn" id="train" data-s="mix">Latihan Pemanasan</button>`}</div>
+  <div class="pan span2"><h3>${I.portal} Available Dungeon</h3><div class="dlist dl2" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0">${avail.map(d=>{const p=S.dung[d.id]?.st||0;return `<button class="dcard" data-d="${d.id}" style="text-align:left"><div class="bgs">${scene(d.theme)}</div><span class="tag" style="align-self:flex-start;border-color:${d.color};color:${d.color}">Rank ${d.diff}</span><b class="cz" style="font-size:20px;margin-top:6px">${d.name}</b><span class="mut" style="font-size:13px">${p>=4?"Ditaklukkan":"Progres "+p+"/4 stage"} · Rekomendasi Lv ${d.rec}</span></button>`}).join("")}</div></div>
+  <div class="pan"><h3>${I.star} Recent Achievement</h3>${recent.length?recent.map(a=>`<div class="ach"><div class="ic">${I.star}</div><div><b style="font-size:14px">${ACH[a.k][0]}</b><div class="mut" style="font-size:13px">${ACH[a.k][1]}</div></div></div>`).join(""):`<p class="mut">Belum ada. Kalahkan monster pertamamu!</p>`}<p class="mut" style="font-size:13px;margin:8px 0 0">${S.ach.length} dari ${Object.keys(ACH).length} achievement terbuka</p></div>
+ </div>`;
+ $("cont").onclick=()=>{if(ns){sfx("click");dungeonModal(ns.d)}};
+ $("train").onclick=e=>{sfx("portal");battle({train:e.currentTarget.dataset.s})};
+ document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{sfx("click");dungeonModal(DUNG.find(d=>d.id===b.dataset.d))});
+ document.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>{const k=b.dataset.claim;if(dq.claimed.includes(k))return;dq.claimed.push(k);S.gold+=30;toast("Quest selesai!","+40 EXP · +30 Gold");gainExp(40);save();home();top()});
+}
+
+function charView(){
+ const s=stats(),j=JOBS[S.char.job],R=S.rec,nx=need(S.level);
+ const src={int:R.nalar+" soal penalaran benar",str:"Level "+S.level,agi:R.fast+" jawaban cepat",def:R.clears+" stage tuntas",acc:"Akurasi total "+(R.mat.a+R.bi.a?Math.round((R.mat.c+R.bi.c)/(R.mat.a+R.bi.a)*100):0)+"%",ct:R.analisis+" soal analisis benar"};
+ $("v-char").innerHTML=`<div class="status">
+  <div class="pan"><h3>${I.char} Identitas</h3>
+   <h2 style="font-size:32px">${esc(S.char.name)}</h2><div style="color:${j.color};font-weight:700;letter-spacing:.12em;margin:4px 0 14px">${j.name.toUpperCase()} · ${LVNAME[S.char.lv]}</div>
+   <div class="lvrow" style="margin-top:0"><div class="lvn"><small>Lv</small>${S.level}</div><div class="rank">${rankOf(S.level)}</div><div class="mut" style="font-size:13px">dari Lv 100<br>Rank berikutnya: ${(RANKS.slice().reverse().find(r=>r[0]>S.level)||[0,"MAX"])[1]}</div></div>
+   <div style="display:flex;justify-content:space-between;font-size:13px" class="mut"><span>EXP ke level berikutnya</span><span>${fmt(S.exp)} / ${fmt(nx)}</span></div><div class="bar" style="height:12px;margin-bottom:6px"><i style="width:${S.exp/nx*100}%"></i></div>
+   <p class="mut" style="font-size:13px">Total EXP: ${fmt(S.totalExp)} · Skill Point: ${S.sp} · Gold: ${fmt(S.gold)}</p>
+   <div class="mini"><span>${I.hp}</span><div class="bar hp"><i style="width:100%"></i></div><b>${s.hp} HP</b></div>
+   <div class="mini"><span>${I.mp}</span><div class="bar mp"><i style="width:100%"></i></div><b>${s.mp} MP</b></div>
+   <h3 style="margin-top:18px">${I.star} Skill Aktif</h3>${j.skills.map(k=>`<div class="skl"><div class="ic">${jobIcon(S.char.job,j.color)}</div><div><b>${k[0]} <span style="color:#b69bff;font-size:12px">${k[1]} MP</span></b><small>${k[3]}</small></div></div>`).join("")}
+   <div class="skl"><div class="ic" style="border-color:var(--gold)">${I.star}</div><div><b>Pasif</b><small>${j.passive}</small></div></div>
+  </div>
+  <div class="stage"><div class="jname"><h2 style="font-size:28px">${j.name}</h2><div class="mut" style="font-size:13px">${j.spec}</div></div><div class="ring"></div>${avatar(S.char)}</div>
+  <div class="pan"><h3>${I.acc} Atribut</h3><p class="mut" style="font-size:13px;margin:-4px 0 6px">Atribut naik dari cara kamu belajar, bukan sekadar angka hiasan.</p>
+   ${Object.keys(STAT_META).map(k=>`<div class="st">${I[k]}<b>${STAT_META[k][0]}</b><em>${s[k]}</em><small>${STAT_META[k][1]}. Saat ini: ${src[k]}.</small></div>`).join("")}
+   <h3 style="margin-top:18px">${I.book} Rekam Akademik</h3>
+   ${["mat","bi"].map(k=>`<div class="subj"><div><span>${SUBJ[k]}</span><b>${R[k].c}/${R[k].a}</b></div><div class="bar"><i style="width:${acc(R[k])*100}%"></i></div></div>`).join("")}
+  </div></div>`;
+}
+
+function mapView(){
+ $("v-map").innerHTML=`<div style="display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px"><div><div class="wb" style="font:600 13px Cinzel;letter-spacing:.25em;color:var(--gold)">BENUA AETHERIA</div><h1 style="font-size:clamp(28px,4vw,44px)">World Map</h1></div><p class="mut" style="margin:0;max-width:440px;font-size:14px">Kalahkan boss setiap dungeon untuk membuka gerbang berikutnya. Soal mengikuti jenjang ${LVNAME[S.char.lv]}.</p></div>
+ <div class="map"><svg viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="mo" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#0f1c46"/><stop offset="1" stop-color="#03050e"/></radialGradient></defs><rect width="1000" height="560" fill="url(#mo)"/>
+  ${Array.from({length:30},(_,i)=>`<path d="M0 ${i*20} Q500 ${i*20+10} 1000 ${i*20}" stroke="#3fa9ff" stroke-opacity=".04"/>`).join("")}
+  <path d="M60 420 Q40 300 140 260 Q200 150 330 170 Q420 90 560 120 Q700 60 820 100 Q960 120 950 240 Q990 360 900 420 Q820 520 640 480 Q520 540 400 490 Q240 540 140 490 Q70 480 60 420Z" fill="#101b3e" stroke="#3fa9ff" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M120 400 Q160 330 250 340 Q300 280 260 230" stroke="#1d3a2e" stroke-width="40" fill="none" opacity=".6"/>
+  <path d="M760 180 Q820 140 900 150" stroke="#3a2560" stroke-width="50" fill="none" opacity=".5"/>
+  <path d="${DUNG.map((d,i)=>(i?"L":"M")+d.x*10+" "+d.y*5.6).join(" ")}" stroke="#f2c96a" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" fill="none" opacity=".7"/>
+ </svg>
+ ${DUNG.map((d,i)=>{const o=open(d),p=S.dung[d.id]?.st||0;return `<button class="node ${o?"":"lock"} ${p>=4?"done":""}" data-d="${d.id}" style="left:${d.x}%;top:${d.y}%;--nc:${d.color}"><span class="pt">${o?d.diff:I.lock}</span><span class="nm">${String(i+1).padStart(2,"0")} ${d.name}</span></button>`}).join("")}
+ </div>
+ <div class="dlist">${DUNG.map((d,i)=>{const o=open(d),p=S.dung[d.id]?.st||0;return `<button class="dcard" data-d="${d.id}" style="text-align:left;${o?"":"filter:grayscale(.85) brightness(.6)"}"><div class="bgs">${scene(d.theme)}</div><span style="display:flex;gap:6px"><span class="tag" style="border-color:${d.color};color:${d.color}">Rank ${d.diff}</span><span class="tag">${o?(p>=4?"Ditaklukkan":p?"Sedang berlangsung":"Terbuka"):"Terkunci"}</span></span><b class="cz" style="font-size:19px;margin-top:6px">Dungeon ${String(i+1).padStart(2,"0")} · ${d.name}</b><span class="mut" style="font-size:13px">${d.nid} · Rekomendasi Lv ${d.rec} · ${p}/4 stage</span></button>`}).join("")}</div>`;
+ document.querySelectorAll("#v-map [data-d]").forEach(b=>b.onclick=()=>{sfx("click");dungeonModal(DUNG.find(d=>d.id===b.dataset.d))});
+}
+
+function modal(h){$("mbox").innerHTML=h;$("modal").classList.add("on");$("mbox").querySelectorAll("[data-x]").forEach(b=>b.onclick=closeModal)}
+function closeModal(){$("modal").classList.remove("on")}
+$("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
+addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+
+function dungeonModal(d){
+ const o=open(d),p=S.dung[d.id]?.st||0,i=DUNG.indexOf(d),tl=d.tiers.map(t=>["Dasar","Menengah","Lanjut"][t-1]).join(" & ");
+ modal(`<div class="dhead">${scene(d.theme)}<div class="t"><span class="tag" style="border-color:${d.color};color:${d.color}">Dungeon ${String(i+1).padStart(2,"0")} · Rank ${d.diff}</span><h2>${d.name}</h2><div class="mut">${d.nid}</div></div></div>
+ <div class="kv"><div><small>Difficulty</small><b>${d.diff}</b></div><div><small>Rekomendasi</small><b>Lv ${d.rec}${S.level<d.rec?` <span style="color:var(--red);font-size:12px">(kamu Lv ${S.level})</span>`:""}</b></div><div><small>Stage</small><b>3 + Boss</b></div><div><small>Tingkat soal</small><b>${tl}</b></div></div>
+ <div class="mons" style="margin-bottom:10px">${monster(d.mon)}<div><b>Monster: ${d.mon.n}</b><div class="mut" style="font-size:14px">Penjaga stage 1 sampai 3.</div></div>${monster(d.boss,1)}<div><b style="color:var(--gold)">Boss: ${d.boss.n}</b><div class="mut" style="font-size:14px">Reward: ${d.reward}</div></div></div>
+ ${o?STAGES.map((s,k)=>`<div class="stg ${k<p?"ok":""} ${k===p?"cur":""}"><span class="n">${k<p?"✓":k+1}</span><div class="grow"><b>${s.n} · ${s.l}</b><div class="mut" style="font-size:13px">${s.q} soal ${SUBJ[s.s]}${s.boss?" · melawan "+d.boss.n:""}</div></div>${k<=p?`<button class="btn ${k===p?"gold":"ghost"}" data-st="${k}">${k<p?"Ulangi":"Masuk"}</button>`:`<span class="mut">${I.lock}</span>`}</div>`).join("")
+ :`<div class="stg"><span class="n">${I.lock}</span><div class="grow"><b>Gerbang tersegel</b><div class="mut" style="font-size:14px">Kalahkan boss ${DUNG[i-1].boss.n} di ${DUNG[i-1].name} untuk membuka dungeon ini.</div></div></div>`}
+ <div class="cnav" style="justify-content:flex-end"><button class="btn ghost" data-x>Tutup</button></div>`);
+ $("mbox").querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{closeModal();sfx("portal");const f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");setTimeout(()=>battle({d,st:+b.dataset.st}),350)});
+}
+
+function settings(){
+ const row=(k,l)=>`<div class="set"><span>${l}</span><button class="tog ${S.set[k]?"on":""}" data-t="${k}" aria-label="${l}" aria-pressed="${!!S.set[k]}"></button></div>`;
+ modal(`<h2 style="font-size:28px;margin-bottom:8px">Pengaturan</h2>
+ ${row("sfx","Efek suara")}${row("music","Musik ambient")}
+ <div class="set"><label for="vol">Volume</label><input type="range" id="vol" min="0" max="1" step=".05" value="${S.set.vol}"></div>
+ <div class="set"><span>Jenjang soal<br><small class="mut">Sekarang ${LVNAME[S.char.lv]}</small></span><button class="btn ghost" id="swlv">Ganti ke ${LVNAME[S.char.lv==="sd"?"smp":"sd"]}</button></div>
+ <div class="set"><span>Opening sinematik</span><button class="btn ghost" id="reop">Putar ulang</button></div>
+ <div class="set"><span>Penyimpanan<br><small class="mut">Tersimpan otomatis di browser ini (localStorage).</small></span></div>
+ <div class="set"><span>Mulai dari awal<br><small class="mut">Menghapus karakter dan semua progres.</small></span><button class="btn ghost" id="rst" style="border-color:var(--red);color:var(--red)">Reset</button></div>
+ <div class="cnav" style="justify-content:flex-end"><button class="btn" data-x>Selesai</button></div>`);
+ $("mbox").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const k=b.dataset.t;S.set[k]=!S.set[k];if(k==="music")setMusic(S.set.music);save();sfx("click");settings();top()});
+ $("vol").oninput=e=>{S.set.vol=+e.target.value;if(master)master.gain.value=S.set.vol;save()};
+ $("vol").onchange=()=>sfx("ok");
+ $("swlv").onclick=()=>{S.char.lv=S.char.lv==="sd"?"smp":"sd";save();settings();go(view)};
+ $("reop").onclick=()=>{closeModal();opening()};
+ $("rst").onclick=()=>modal(`<h2 style="font-size:26px">Hapus semua progres?</h2><p class="mut">Karakter ${esc(S.char.name)} (Lv ${S.level}) beserta EXP, dungeon, dan achievement akan hilang. Tindakan ini tidak bisa dibatalkan.</p><div class="cnav" style="justify-content:flex-end"><button class="btn ghost" data-x>Batal</button><button class="btn" id="rsty" style="border-color:var(--red);color:var(--red)">Ya, hapus</button></div>`)||($("rsty").onclick=()=>{const set=S.set;S=fresh();S.set=set;save();closeModal();location.hash="";opening()});
+}
+
+/* ================= EXP & LEVEL ================= */
+let lvQueue=[];
+function gainExp(n){n=Math.round(n);S.exp+=n;S.totalExp+=n;const from=S.level;
+ while(S.level<100&&S.exp>=need(S.level)){S.exp-=need(S.level);S.level++;S.sp++}
+ if(S.level>=100)S.exp=Math.min(S.exp,need(100));
+ if(S.level>from){lvQueue.push([from,S.level]);if(S.level>=5)unlock("lv5");if(S.level>=10)unlock("lv10")}
+ save()}
+function showLevelUps(done){
+ if(!lvQueue.length){done&&done();return}
+ const [a,b]=lvQueue.shift(),before=rankOf(a),after=rankOf(b);
+ sfx("lvl");$("lvin").innerHTML=`<div class="cz" style="color:var(--cyan);letter-spacing:.3em;font-size:14px">SISTEM</div><h2>LEVEL UP!</h2><div class="num">Lv ${a} → Lv ${b}</div>
+ ${before!==after?`<p style="font-size:20px;color:#fff">Rank naik: <b style="color:var(--gold)">${before} → ${after}</b></p>`:""}
+ <p class="mut">+${b-a} Skill Point · HP, MP, Strength, dan atribut lain meningkat</p><button class="btn gold" id="lvok" style="margin-top:10px">Terima Kekuatan</button>`;
+ $("lvup").classList.add("on");$("lvok").onclick=()=>{$("lvup").classList.remove("on");showLevelUps(done)};$("lvok").focus();
+}
+
+/* ================= BATTLE ================= */
+let B=null;
+function pick(lv,subj,tiers,n){
+ const pool=QB.filter(q=>q.lv===lv&&(subj==="mix"||q.s===subj));
+ let a=shuffle(pool.filter(q=>tiers.includes(q.d)));
+ if(a.length<n)a=a.concat(shuffle(pool.filter(q=>!tiers.includes(q.d))));
+ if(subj==="mix"){const m=a.filter(q=>q.s==="mat"),b=a.filter(q=>q.s==="bi"),r=[];for(let i=0;r.length<n&&i<n;i++){if(m[i])r.push(m[i]);if(r.length<n&&b[i])r.push(b[i])}return r.slice(0,n)}
+ return a.slice(0,n)}
+function battle(o){
+ const s=stats(),j=JOBS[S.char.job];
+ let cfg;
+ if(o.train){cfg={train:1,subj:o.train,n:5,tiers:[1,2,3],theme:"home",mon:{n:"Boneka Latihan",t:"armor",c:"#7a8bb8"},title:"Training Grounds",sub:"Pelatihan "+SUBJ[o.train],tier:1}}
+ else{const d=o.d,sg=STAGES[o.st];cfg={d,st:o.st,subj:sg.s,n:sg.q,tiers:d.tiers,theme:d.theme,mon:sg.boss?d.boss:d.mon,boss:!!sg.boss,title:d.name,sub:sg.n+" · "+sg.l,tier:DUNG.indexOf(d)+1}}
+ const qs=pick(S.char.lv,cfg.subj,cfg.tiers,cfg.n);
+ const mhp=Math.round(qs.length*100*(cfg.boss?.8:.7));
+ B={cfg,qs,i:0,mhp,mh:mhp,hp:s.hp,php:s.hp,mp:s.mp,pmp:s.mp,combo:0,maxc:0,buff:null,shield:false,hint:false,log:[],exp:0,t0:0,over:false,st:s};
+ document.documentElement.style.setProperty("--acc",j.color);
+ $("bbg").innerHTML=scene(cfg.theme);
+ $("bwrap").innerHTML=`<div class="bhead"><button class="btn ghost" id="bexit" style="min-height:40px;padding:6px 14px">Mundur</button><div><h2>${esc(cfg.title)}</h2><div class="mut" style="font-size:14px">${esc(cfg.sub)} · ${LVNAME[S.char.lv]}</div></div></div>
+ <div class="pan pl"><div style="display:flex;justify-content:space-between;align-items:center"><b>${esc(S.char.name)}</b><span class="tag">Lv ${S.level}</span></div>
+  <div id="pav">${avatar(S.char)}</div>
+  <div class="mini"><span>${I.hp}</span><div class="bar hp"><i id="php"></i></div><b id="phpt"></b></div>
+  <div class="mini"><span>${I.mp}</span><div class="bar mp"><i id="pmp"></i></div><b id="pmpt"></b></div>
+  <div class="sk" id="skills"></div></div>
+ <div class="arena"><div id="combo"><span id="cnum">0</span>×<small>COMBO</small></div>
+  <div class="mhp"><b class="cz" style="font-size:20px;${cfg.boss?"color:var(--gold)":""}">${cfg.boss?"BOSS · ":""}${esc(cfg.mon.n)}</b><div class="bar hp"><i id="mhp" style="width:100%"></i></div><small class="mut" id="mhpt"></small></div>
+  <div id="mon">${monster(cfg.mon,cfg.boss)}<div id="fxl"></div></div><div class="log" id="blog"></div></div>
+ <div class="pan qp" id="qp"></div>`;
+ $("battle").classList.add("on");$("battle").scrollTop=0;document.body.style.overflow="hidden";
+ $("bexit").onclick=()=>modal(`<h2 style="font-size:26px">Mundur dari pertarungan?</h2><p class="mut">EXP dari jawaban benar sejauh ini (${B.exp} EXP) tetap kamu simpan.</p><div class="cnav" style="justify-content:flex-end"><button class="btn ghost" data-x>Lanjut bertarung</button><button class="btn" id="bq">Mundur</button></div>`)||($("bq").onclick=()=>{closeModal();finish("retreat")});
+ if(cfg.boss)sfx("boss");
+ bars();skills();ask();
+}
+function bars(){$("php").style.width=B.hp/B.php*100+"%";$("phpt").textContent=Math.max(0,Math.round(B.hp))+"/"+B.php;$("pmp").style.width=B.mp/B.pmp*100+"%";$("pmpt").textContent=Math.round(B.mp)+"/"+B.pmp;$("mhp").style.width=Math.max(0,B.mh/B.mhp*100)+"%";$("mhpt").textContent=Math.max(0,Math.round(B.mh))+" / "+B.mhp+" HP";$("cnum").textContent=B.combo;$("combo").classList.toggle("v",B.combo>=2)}
+function skills(){const j=JOBS[S.char.job];$("skills").innerHTML=j.skills.map((s,k)=>`<button class="skb ${B.buff===s[2]||(s[2]==="shield"&&B.shield)?"act":""}" data-sk="${k}" ${B.mp<s[1]||B.over||B.locked?"disabled":""}><span style="width:28px;flex:none">${jobIcon(S.char.job,j.color)}</span><span><b>${s[0]}</b><small>${s[3]}</small></span><span class="mp">${s[1]} MP</span></button>`).join("");
+ $("skills").querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>useSkill(+b.dataset.sk))}
+function logm(t){$("blog").textContent=t}
+function useSkill(k){const s=JOBS[S.char.job].skills[k];if(B.mp<s[1]||B.locked)return;
+ const e=s[2];
+ if(e==="shield"){if(B.shield)return;B.shield=true}
+ else if(e==="heal"){if(B.hp>=B.php)return logm("HP masih penuh.");B.hp=Math.min(B.php,B.hp+B.php*.35)}
+ else if(e==="hint"){if(B.hint)return;B.hint=true;const q=B.qs[B.i];const wrong=[0,1,2,3].filter(x=>x!==q.a);shuffle(wrong).slice(0,2).forEach(x=>{const el=document.querySelector(`[data-a="${x}"]`);el.classList.add("gone");el.disabled=true})}
+ else{if(B.buff)return logm("Sudah ada skill serangan yang aktif.");B.buff=e}
+ B.mp-=s[1];sfx("magic");logm(s[0]+" aktif!");
+ const pav=$("pav").firstElementChild;pav.classList.remove("atk");void pav.getBoundingClientRect();pav.classList.add("atk");
+ bars();skills()}
+function ask(){
+ const q=B.qs[B.i];B.hint=false;B.locked=false;B.t0=performance.now();
+ const tl=["Dasar","Menengah","Lanjut"][q.d-1];
+ $("qp").innerHTML=`<div class="qmeta"><span class="tag">Soal ${B.i+1}/${B.qs.length}</span><span class="tag" style="color:${q.s==="mat"?"var(--cyan)":"#c9b4ff"}">${SUBJ[q.s]}</span><span class="tag">${tl}</span></div>
+ ${q.p?`<div class="passage">${esc(P[q.p])}</div>`:""}<div class="qtext">${esc(q.q)}</div>
+ <div class="ans">${q.o.map((x,k)=>`<button class="an" data-a="${k}"><span class="l">${"ABCD"[k]}</span><span>${esc(x)}</span></button>`).join("")}</div><div id="ex"></div>`;
+ $("qp").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>answer(+b.dataset.a));
+ skills();
+}
+function fxAttack(){const c=JOBS[S.char.job].color,k=S.char.job;
+ const f={mage:`<svg viewBox="0 0 200 200"><circle cx="100" cy="110" r="50" fill="${c}" opacity=".6"/><circle cx="100" cy="110" r="26" fill="#fff"/>${[0,1,2,3,4,5,6,7].map(i=>`<path d="M100 110 L${100+Math.cos(i*.785)*95} ${110+Math.sin(i*.785)*95}" stroke="${c}" stroke-width="4"/>`).join("")}</svg>`,
+ knight:`<svg viewBox="0 0 200 200"><path d="M20 40 Q120 60 180 170" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M20 40 Q120 60 180 170" stroke="${c}" stroke-width="22" fill="none" opacity=".5"/></svg>`,
+ archer:`<svg viewBox="0 0 200 200"><path d="M0 110 H170" stroke="${c}" stroke-width="6"/><path d="M170 110 l-20 -10 v20z" fill="#fff"/><circle cx="110" cy="110" r="30" fill="none" stroke="${c}" stroke-width="4"/></svg>`,
+ assassin:`<svg viewBox="0 0 200 200"><path d="M30 40 L170 180 M170 40 L30 180" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M30 40 L170 180 M170 40 L30 180" stroke="${c}" stroke-width="20" opacity=".5" stroke-linecap="round"/></svg>`}[k];
+ $("fxl").innerHTML=f;setTimeout(()=>$("fxl").innerHTML="",650)}
+function pop(t,cls){const d=document.createElement("div");d.className="dmg "+(cls||"");d.textContent=t;$("mon").append(d);setTimeout(()=>d.remove(),1150)}
+function answer(k){
+ if(B.locked)return;B.locked=true;const q=B.qs[B.i],ok=k===q.a,sec=(performance.now()-B.t0)/1000,j=S.char.job;
+ document.querySelectorAll("[data-a]").forEach(b=>{b.disabled=true;const v=+b.dataset.a;if(v===q.a)b.classList.add("ok");else if(v===k)b.classList.add("no")});
+ const R=S.rec,dq=dailyQ();R[q.s].a++;dq[q.s]++;
+ const pav=$("pav").firstElementChild,mon=$("mon");
+ let note="";
+ if(ok){
+  R[q.s].c++;R[q.k]++;if(sec<20){R.fast++}
+  B.combo++;B.maxc=Math.max(B.maxc,B.combo);
+  let mult=1+Math.min(B.combo-1,5)*.1,crit=false;
+  const bm={blast:1.8,meteor:3,royal:2.2,multi:2.5,crit:2,rush:2}[B.buff]||1;mult*=bm;
+  if(B.buff==="crit")crit=true;if(B.buff==="rush"){B.combo+=2;B.maxc=Math.max(B.maxc,B.combo)}
+  if(j==="mage"&&q.s==="mat")mult*=1.2;
+  if(j==="assassin"&&!crit&&Math.random()<.25){crit=true;mult*=1.6}
+  B.buff=null;
+  const dmg=Math.round(100*mult*(1+S.level*.01)*(.92+Math.random()*.16));
+  B.mh-=dmg;B.mp=Math.min(B.pmp,B.mp+8+(j==="archer"?6:0));
+  const xp=Math.round((8+q.d*4)*(1+Math.min(B.combo-1,5)*.05)*(B.cfg.train?1.5:1));B.exp+=xp;
+  pav.classList.remove("atk");void pav.getBoundingClientRect();pav.classList.add("atk");
+  setTimeout(()=>{fxAttack();sfx(j==="mage"?"magic":"slash");setTimeout(()=>sfx("hit"),120);mon.classList.remove("hit");void mon.offsetWidth;mon.classList.add("hit");pop((crit?"CRITICAL ":"")+dmg,crit?"crit":"");bars()},250);
+  sfx("ok");note=`<b class="okc">Benar!</b> +${xp} EXP${B.combo>=2?` · Combo ×${B.combo}`:""}`;
+  logm(crit?"Serangan critical!":"Seranganmu tepat sasaran!");
+  unlock("first");if(B.combo>=5)unlock("combo5");
+ }else{
+  B.combo=0;B.buff=B.buff;// skill buff tetap tersimpan
+  let dmg=Math.round((10+B.cfg.tier*3+(B.cfg.boss?6:0))*(j==="knight"?.65:1));
+  if(B.shield){B.shield=false;dmg=0}
+  setTimeout(()=>{mon.classList.remove("atk");void mon.offsetWidth;mon.classList.add("atk");setTimeout(()=>{if(dmg){sfx("hurt");pav.classList.remove("hit");void pav.getBoundingClientRect();pav.classList.add("hit");B.hp-=dmg}else sfx("magic");pop(dmg?"−"+dmg+" HP":"DITAHAN!","miss");bars()},250)},150);
+  sfx("no");note=`<b class="noc">Belum tepat.</b> Jawaban yang benar: <b>${"ABCD"[q.a]}. ${esc(q.o[q.a])}</b>`;
+  logm(dmg?B.cfg.mon.n+" membalas serangan. Tetap tenang, pelajari pembahasannya.":"Seranganmu tertahan oleh perisai!");
+ }
+ B.log.push({q,k,ok});
+ const last=B.i>=B.qs.length-1;
+ setTimeout(()=>{
+  const end=B.mh<=0?"win":B.hp<=0?"lose":last?"timeup":null;
+  $("ex").innerHTML=`<div class="expl"><p style="margin:0 0 6px">${note}</p><p style="margin:0" class="mut"><b style="color:var(--ink)">Pembahasan:</b> ${esc(q.e)}</p></div><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn gold" id="nx">${end?"Lihat Hasil":"Soal Berikutnya"}</button></div>`;
+  if(end==="win"){mon.classList.add("die");logm(B.cfg.mon.n+" berhasil dikalahkan!")}
+  $("nx").onclick=()=>{sfx("click");if(end)finish(end);else{B.i++;ask()}};
+  $("nx").focus({preventScroll:true});
+  skills();
+ },700);
+ save();
+}
+function finish(kind){
+ if(B.over)return;B.over=true;
+ const c=B.log.filter(l=>l.ok).length,n=B.log.length,ac=n?c/n:0,cfg=B.cfg,win=kind==="win";
+ const rk=!n?"–":ac>=.9?"S":ac>=.8?"A":ac>=.6?"B":"C";
+ let bonus=0,gold=Math.round(c*5*cfg.tier);
+ S.rec.battles++;
+ if(win&&!cfg.train){
+  bonus=cfg.boss?80*cfg.tier:25*cfg.tier;gold+=cfg.boss?100*cfg.tier:20*cfg.tier;
+  const p=S.dung[cfg.d.id]||(S.dung[cfg.d.id]={st:0,best:{}});
+  if(cfg.st>=p.st){p.st=cfg.st+1;S.rec.clears++}
+  p.best=p.best||{};p.best[cfg.st]=Math.max(p.best[cfg.st]||0,Math.round(ac*100));
+  dailyQ().stage++;unlock("stage");if(cfg.boss)unlock("boss");
+ }
+ if(cfg.train&&n)unlock("train");
+ if(n&&ac>=.8)dailyQ().acc80++;
+ if(n===B.qs.length&&c===n)unlock("perfect");
+ S.gold+=gold;
+ const total=B.exp+bonus;gainExp(total);
+ const title=win?(cfg.boss?"BOSS DIKALAHKAN!":"STAGE CLEAR!"):kind==="lose"?"MUNDUR SEMENTARA":kind==="retreat"?"MUNDUR DARI PERTARUNGAN":"MONSTER BERHASIL KABUR";
+ const msg=win?"Pengetahuanmu menjadi kekuatan nyata.":kind==="lose"?"HP-mu habis, tapi setiap kesalahan adalah pelajaran. Baca pembahasan di bawah lalu coba lagi.":kind==="retreat"?"Tidak apa-apa. EXP dari jawaban benar tetap tersimpan.":"Monster masih punya sedikit HP. Kamu butuh beberapa jawaban benar lagi. Ayo coba sekali lagi!";
+ const nextOk=win&&!cfg.train&&cfg.st<3;
+ $("qp").innerHTML=`<div id="res" style="text-align:center"><div class="cz" style="letter-spacing:.2em;color:var(--cyan);font-size:13px">HASIL PERTARUNGAN</div><h2 style="font-size:clamp(24px,3vw,34px);margin:6px 0">${title}</h2><div class="rk">${rk}</div><p class="mut" style="margin:4px 0 0">${msg}</p></div>
+ <div class="rgrid"><div><b>${Math.round(ac*100)}%</b><small>Akurasi</small></div><div><b style="color:var(--grn)">${c}</b><small>Benar</small></div><div><b style="color:var(--red)">${n-c}</b><small>Salah</small></div><div><b>${B.maxc}×</b><small>Combo terbaik</small></div><div><b style="color:var(--cyan)">+${total}</b><small>EXP${bonus?` (bonus ${bonus})`:""}</small></div><div><b style="color:var(--gold)">+${gold}</b><small>Gold</small></div><div><b>${c*10}</b><small>Skor</small></div><div><b>Lv ${S.level}</b><small>${fmt(S.exp)}/${fmt(need(S.level))} EXP</small></div></div>
+ ${win&&cfg.boss?`<p style="text-align:center;color:var(--gold)">Reward boss: ${esc(cfg.d.reward)}${DUNG[DUNG.indexOf(cfg.d)+1]?` · Gerbang <b>${DUNG[DUNG.indexOf(cfg.d)+1].name}</b> terbuka!`:""}</p>`:""}
+ <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${nextOk?`<button class="btn gold" id="rnext">Lanjut ${STAGES[cfg.st+1].n}</button>`:""}${!win?`<button class="btn gold" id="rretry">Coba Lagi</button>`:""}<button class="btn" id="rback">Kembali ke ${cfg.train?"Home":"Peta"}</button></div>
+ <h3 style="margin-top:16px">${I.book} Pembahasan Soal</h3>${B.log.map((l,i)=>`<div class="rev"><div class="h"><span class="tag" style="color:${l.ok?"var(--grn)":"var(--red)"}">${i+1}. ${l.ok?"Benar":"Salah"}</span><span class="mut" style="font-size:12px">${SUBJ[l.q.s]}</span></div><div>${esc(l.q.q)}</div><div style="margin:4px 0">Jawabanmu: <b>${"ABCD"[l.k]}</b> · Kunci: <b style="color:var(--grn)">${"ABCD"[l.q.a]}. ${esc(l.q.o[l.q.a])}</b></div><div class="mut">${esc(l.q.e)}</div></div>`).join("")||`<p class="mut">Belum ada soal yang dijawab.</p>`}`;
+ $("qp").scrollIntoView({behavior:"smooth",block:"start"});
+ skills();save();
+ const leave=()=>{$("battle").classList.remove("on");document.body.style.overflow="";go(cfg.train?"home":"map")};
+ $("rback").onclick=()=>{sfx("click");leave()};
+ $("rnext")&&($("rnext").onclick=()=>{sfx("portal");battle({d:cfg.d,st:cfg.st+1})});
+ $("rretry")&&($("rretry").onclick=()=>{sfx("portal");cfg.train?battle({train:cfg.subj}):battle({d:cfg.d,st:cfg.st})});
+ if(win)sfx("lvl");
+ setTimeout(()=>showLevelUps(),win?900:300);
+}
+
+/* ================= BOOT ================= */
+function start(){if(S.set.music)document.addEventListener("pointerdown",()=>setMusic(true),{once:true});if(S.char)enterMain();else opening()}
+start();
+}
+</script>
+</body>
+</html>
